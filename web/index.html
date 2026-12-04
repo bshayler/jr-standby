@@ -8,119 +8,148 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ekimei">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0d2216">
 <link rel="apple-touch-icon" href="icon.png">
 <!--/HOST-->
 <title>Ekimei</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Noto+Sans+JP:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
-  /* Layout: one full-bleed station sign. Header (clock, line mark), centred station name in kanji / kana / romaji,
-     then the line-coloured band with the arrow, previous and next stations under its ends. */
+  /* Layout: a washi-and-green station board. Wide screens put the station name in vertical kanji (tategaki) on the left;
+     the right side holds the clock, hanko seal, reading, a line map of nearby stations and the neighbouring stops.
+     Tall or square frames stack everything and set the name horizontally. */
   :root {
-    --paper: #ffffff;
-    --ink: #0e0f0d;
-    --muted: #5d625b;
-    --rule: #0e0f0d;
-    --panel: #f2f3ef;
-    --panel-ink: #151613;
-    --field: #ffffff;
-    --field-line: #c9ccc4;
-    --accent: #1f6f43;
+    --paper: #f4f1e4;
+    --ink: #14281b;
+    --muted: #5d6e5a;
+    --brand: #80c241;
+    --seal: #cf3a26;
+    --panel: #e8e5d3;
+    --panel-ink: #14281b;
+    --field: #faf8ef;
+    --field-line: #c4c7b4;
+    --accent: #2f6b25;
     --band: #80c241;
-    --jp: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    --lat: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    --gothic: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --paper: #000000; --ink: #ffffff; --muted: #a7aca4; --rule: #ffffff;
-      --panel: #1b1c1a; --panel-ink: #f1f2ee; --field: #0d0e0c; --field-line: #44473f; --accent: #8fd6a6;
+      --paper: #0d2216; --ink: #f1efdd; --muted: #9db59a; --seal: #e4513a;
+      --panel: #153423; --panel-ink: #f1efdd; --field: #0a1b11; --field-line: #3b5a45; --accent: #9bd86a;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --paper: #000000; --ink: #ffffff; --muted: #a7aca4; --rule: #ffffff;
-    --panel: #1b1c1a; --panel-ink: #f1f2ee; --field: #0d0e0c; --field-line: #44473f; --accent: #8fd6a6;
+    --paper: #0d2216; --ink: #f1efdd; --muted: #9db59a; --seal: #e4513a;
+    --panel: #153423; --panel-ink: #f1efdd; --field: #0a1b11; --field-line: #3b5a45; --accent: #9bd86a;
     color-scheme: dark;
   }
 
+  [hidden] { display: none !important; }
   html, body { height: 100%; }
   body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--jp);
-    overflow: hidden;
-    -webkit-user-select: none; user-select: none;
-    -webkit-tap-highlight-color: transparent;
+    margin: 0; background: var(--paper); color: var(--ink); font-family: var(--gothic); overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   }
 
   .sign { container-type: size; width: 100%; height: 100%; cursor: pointer; outline-offset: -4px; }
   .board {
     --u: min(1cqw, 1.7cqh);
-    box-sizing: border-box;
-    height: 100%;
-    display: flex; flex-direction: column;
-    padding-block: calc(var(--u) * 3);
+    position: relative; box-sizing: border-box; height: 100%; overflow: hidden;
+    padding-block: calc(var(--u) * 3.2);
     padding-left: max(16px, env(safe-area-inset-left, 0px), calc(var(--u) * 4));
     padding-right: max(16px, env(safe-area-inset-right, 0px), calc(var(--u) * 4));
-    gap: calc(var(--u) * 1.5);
   }
 
-  .head { display: flex; justify-content: space-between; align-items: center; height: calc(var(--u) * 6); }
-  .clock { display: flex; align-items: baseline; gap: calc(var(--u) * .6); font-family: var(--lat); font-weight: 700;
-           font-size: calc(var(--u) * 5.4); letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
-  .clock small { font-size: calc(var(--u) * 1.8); font-weight: 700; letter-spacing: .04em; color: var(--muted); }
-  .marks { display: flex; align-items: center; gap: calc(var(--u) * 1.4); }
-  .linebox {
-    box-sizing: border-box; width: calc(var(--u) * 6); height: calc(var(--u) * 6);
-    border: calc(var(--u) * .45) solid var(--ink); border-radius: calc(var(--u) * .5);
-    display: grid; place-items: center; font-weight: 900; font-size: calc(var(--u) * 3.8); line-height: 1;
+  /* seigaiha waves along the bottom edge */
+  .sea {
+    --c: color-mix(in srgb, var(--brand) 26%, transparent);
+    --ring: transparent 0 33%, var(--c) 34% 37%, transparent 38% 49%, var(--c) 50% 53%, transparent 54% 65%, var(--c) 66% 69%, transparent 70%;
+    position: absolute; left: 0; right: 0; bottom: 0; height: 44%; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 100%, var(--ring)) 0 0 / calc(var(--u) * 11) calc(var(--u) * 5.5),
+      radial-gradient(circle at 50% 100%, var(--ring)) calc(var(--u) * 5.5) calc(var(--u) * 2.75) / calc(var(--u) * 11) calc(var(--u) * 5.5);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+            mask-image: linear-gradient(to top, #000 0%, transparent 100%);
   }
-  .code {
-    box-sizing: border-box; width: calc(var(--u) * 6); height: calc(var(--u) * 6); border-radius: 50%;
-    border: calc(var(--u) * .45) solid var(--band);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-family: var(--lat); font-weight: 700; line-height: 1; gap: calc(var(--u) * .1);
+  .layout { position: relative; z-index: 1; height: 100%; display: grid; gap: calc(var(--u) * 4); }
+  [data-mode="wide"] .layout { grid-template-columns: auto minmax(0, 1fr); }
+  [data-mode="tall"] .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr) auto; gap: calc(var(--u) * 1.5); }
+
+  /* name */
+  .name { display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; }
+  [data-mode="wide"] .name { padding-right: calc(var(--u) * 4); border-right: calc(var(--u) * .5) solid var(--brand); }
+  .kanji {
+    font-family: var(--mincho); font-weight: 800; color: var(--ink); line-height: 1.08; white-space: nowrap;
+    font-size: calc(var(--u) * var(--k, 18));
   }
-  .code b { font-size: calc(var(--u) * 1.7); letter-spacing: .02em; }
-  .code span { font-size: calc(var(--u) * 2.6); font-variant-numeric: tabular-nums; }
+  [data-mode="wide"] .kanji { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .06em; }
+  [data-mode="tall"] .kanji { letter-spacing: .04em; text-align: center; }
+  [data-mode="tall"] .name { grid-row: 3; }
 
-  .name { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: calc(var(--u) * .8); }
-  .kanji { font-weight: 900; font-size: calc(var(--u) * var(--k, 14)); line-height: 1.05; letter-spacing: .02em; white-space: nowrap; }
-  .kana { font-weight: 500; font-size: calc(var(--u) * var(--h, 4.5)); line-height: 1; letter-spacing: .12em; color: var(--ink); white-space: nowrap; }
-  .romaji { font-family: var(--lat); font-weight: 700; font-size: calc(var(--u) * var(--r, 7.5)); line-height: 1.05; letter-spacing: -.01em; white-space: nowrap; }
-
-  .strip { position: relative; }
-  .band {
-    height: calc(var(--u) * 7); background: var(--band);
-    --tip: calc(var(--u) * 7);
-    clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
-    display: flex; align-items: stretch;
+  /* info column */
+  .info { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 0; gap: calc(var(--u) * 1.5); }
+  [data-mode="tall"] .info { display: contents; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 2); height: calc(var(--u) * 7); }
+  [data-mode="tall"] .head { grid-row: 1; }
+  .clock { display: flex; align-items: baseline; gap: calc(var(--u) * .6); font-weight: 700; font-size: calc(var(--u) * 5.6); line-height: 1;
+           letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .clock small { font-size: calc(var(--u) * 1.8); letter-spacing: .06em; color: var(--muted); }
+  .marks { display: flex; align-items: center; gap: calc(var(--u) * 1.6); }
+  .mark {
+    box-sizing: border-box; width: calc(var(--u) * 6.4); height: calc(var(--u) * 6.4); border-radius: 50%;
+    display: grid; place-items: center; background: var(--band); color: #fff; font-family: var(--mincho); font-weight: 800;
+    font-size: calc(var(--u) * 3.6); line-height: 1; text-shadow: 0 0 calc(var(--u) * .3) rgba(0,0,0,.25);
   }
-  .band .here { width: calc(var(--u) * 7); margin-left: 50%; transform: translateX(-50%); background: color-mix(in srgb, var(--band) 55%, white); }
-  .band.flip { clip-path: polygon(var(--tip) 0, 100% 0, 100% 100%, var(--tip) 100%, 0 50%); }
+  .seal {
+    box-sizing: border-box; width: calc(var(--u) * 6.4); height: calc(var(--u) * 6.4); border-radius: calc(var(--u) * .9);
+    background: var(--seal); color: #fff7ea; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform: rotate(-4deg); font-family: var(--mincho); font-weight: 800; line-height: 1;
+    box-shadow: inset 0 0 0 calc(var(--u) * .3) color-mix(in srgb, #fff7ea 55%, var(--seal));
+  }
+  .seal b { font-size: calc(var(--u) * 1.7); letter-spacing: .06em; }
+  .seal span { font-size: calc(var(--u) * 3.3); font-variant-numeric: tabular-nums; }
 
-  .near { display: flex; justify-content: space-between; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 1); min-height: calc(var(--u) * 5.5); }
+  .reading { display: flex; flex-direction: column; gap: calc(var(--u) * .6); min-width: 0; }
+  [data-mode="tall"] .reading { grid-row: 4; align-items: center; text-align: center; }
+  .kana { font-family: var(--mincho); font-weight: 600; font-size: calc(var(--u) * var(--h, 4.6)); letter-spacing: .22em; color: var(--muted); white-space: nowrap; }
+  .romaji { font-weight: 700; font-size: calc(var(--u) * var(--r, 9)); line-height: 1.02; letter-spacing: -.015em; white-space: nowrap; }
+
+  /* line map */
+  .strip { display: grid; gap: calc(var(--u) * 1); }
+  [data-mode="tall"] .strip { grid-row: 6; }
+  .track { position: relative; display: flex; align-items: center; height: calc(var(--u) * 6); }
+  .rail { position: absolute; left: 0; right: calc(var(--u) * 2.2); top: 50%; height: calc(var(--u) * 1.2); margin-top: calc(var(--u) * -.6); background: var(--band); border-radius: 99px; }
+  .tip { position: absolute; right: 0; top: 50%; width: 0; height: 0; margin-top: calc(var(--u) * -2.1);
+         border-top: calc(var(--u) * 2.1) solid transparent; border-bottom: calc(var(--u) * 2.1) solid transparent; border-left: calc(var(--u) * 3.2) solid var(--band); }
+  .dots { position: relative; display: flex; justify-content: space-between; align-items: center; width: calc(100% - var(--u) * 2.6); }
+  .dot { box-sizing: border-box; flex: none; width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); border-radius: 50%;
+         background: var(--paper); border: calc(var(--u) * .5) solid var(--band); }
+  .dot.past { background: var(--band); }
+  .dot.here { width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); background: var(--paper); border: calc(var(--u) * .8) solid var(--seal);
+              box-shadow: 0 0 0 calc(var(--u) * .5) var(--paper), 0 0 0 calc(var(--u) * .9) var(--band); }
+  .near { display: flex; justify-content: space-between; gap: calc(var(--u) * 3); min-height: calc(var(--u) * 5.5); }
   .nb { display: flex; flex-direction: column; gap: calc(var(--u) * .2); min-width: 0; }
   .nb.r { align-items: flex-end; text-align: right; }
-  .nb .k { font-weight: 700; font-size: calc(var(--u) * 3); line-height: 1.1; white-space: nowrap; }
-  .nb .l { font-family: var(--lat); font-weight: 500; font-size: calc(var(--u) * 2.1); line-height: 1.1; color: var(--muted); white-space: nowrap; }
+  .nb .k { font-family: var(--mincho); font-weight: 800; font-size: calc(var(--u) * 3.2); line-height: 1.1; white-space: nowrap; }
+  .nb .l { font-weight: 500; font-size: calc(var(--u) * 2.1); line-height: 1.1; color: var(--muted); white-space: nowrap; }
+  .nb .t { font-size: calc(var(--u) * 2.1); letter-spacing: .12em; color: var(--brand); font-weight: 700; }
+  [data-mode="tall"] .near { min-height: 0; }
 
   .hint {
     position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); transform: translateX(-50%);
-    font-family: var(--lat); font-size: 12px; font-weight: 500; color: var(--muted);
-    background: color-mix(in srgb, var(--paper) 85%, var(--muted)); padding: 4px 10px; border-radius: 99px;
-    transition: opacity .6s; pointer-events: none;
+    font-size: 12px; font-weight: 500; color: var(--ink); background: color-mix(in srgb, var(--paper) 80%, var(--brand));
+    padding: 4px 12px; border-radius: 99px; transition: opacity .6s; pointer-events: none; z-index: 5;
   }
   .hint.gone { opacity: 0; }
 
   /* settings sheet */
   .sheet {
-    position: fixed; inset: auto 0 0 0; max-height: 86%; overflow-y: auto; box-sizing: border-box;
-    background: var(--panel); color: var(--panel-ink); font-family: var(--lat);
+    position: fixed; inset: auto 0 0 0; max-height: 86%; overflow-y: auto; box-sizing: border-box; z-index: 10;
+    background: var(--panel); color: var(--panel-ink); font-family: var(--gothic);
     border-radius: 16px 16px 0 0; box-shadow: 0 -8px 40px rgba(0,0,0,.35);
     padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 20px) max(16px, env(safe-area-inset-left, 0px));
     -webkit-user-select: text; user-select: text; cursor: auto;
@@ -142,35 +171,37 @@
   button:focus-visible, select:focus-visible, input:focus-visible, .sign:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--panel-ink); }
-  .tip { font-size: 12px; line-height: 1.5; color: color-mix(in srgb, var(--panel-ink) 70%, transparent); margin: 0; }
+  .tip-text { font-size: 12px; line-height: 1.5; color: color-mix(in srgb, var(--panel-ink) 70%, transparent); margin: 0; }
   .custom { display: grid; gap: 12px; border-top: 1px solid var(--field-line); padding-top: 12px; }
 
   @media (prefers-reduced-motion: reduce) { .hint { transition: none; } }
 </style>
 </head>
 <body>
-
 <main id="sign" class="sign" role="button" tabindex="0" aria-label="Station sign. Press to open settings.">
-  <div class="board">
-    <div class="head">
-      <div class="clock"><span id="time">00:00</span><small id="ampm"></small></div>
-      <div class="marks">
-        <div class="code" id="codeMark"><b id="codeLine">JY</b><span id="codeNum">20</span></div>
-        <div class="linebox" id="lineChar">山</div>
-      </div>
-    </div>
-
-    <div class="name">
-      <div class="kanji" id="kanji">渋谷</div>
-      <div class="kana" id="kana">しぶや</div>
-      <div class="romaji" id="romaji">Shibuya</div>
-    </div>
-
-    <div class="strip">
-      <div class="band" id="band"><div class="here"></div></div>
-      <div class="near">
-        <div class="nb" id="nbL"><div class="k" id="lk">恵比寿</div><div class="l" id="ll">Ebisu</div></div>
-        <div class="nb r" id="nbR"><div class="k" id="rk">原宿</div><div class="l" id="rl">Harajuku</div></div>
+  <div class="board" id="board" data-mode="wide">
+    <div class="sea" aria-hidden="true"></div>
+    <div class="layout">
+      <div class="name"><div class="kanji" id="kanji">渋谷</div></div>
+      <div class="info">
+        <div class="head">
+          <div class="clock"><span id="time">00:00</span><small id="ampm"></small></div>
+          <div class="marks">
+            <div class="seal" id="codeMark"><b id="codeLine">JY</b><span id="codeNum">20</span></div>
+            <div class="mark" id="lineChar">山</div>
+          </div>
+        </div>
+        <div class="reading">
+          <div class="kana" id="kana">しぶや</div>
+          <div class="romaji" id="romaji">Shibuya</div>
+        </div>
+        <div class="strip">
+          <div class="track"><div class="rail"></div><div class="dots" id="dots"></div><div class="tip" id="tip"></div></div>
+          <div class="near">
+            <div class="nb" id="nbL"><div class="t" id="lt">前</div><div class="k" id="lk">恵比寿</div><div class="l" id="ll">Ebisu</div></div>
+            <div class="nb r" id="nbR"><div class="t" id="rt">次</div><div class="k" id="rk">原宿</div><div class="l" id="rl">Harajuku</div></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -210,8 +241,8 @@
       <div class="lab">Appearance
         <div class="seg" id="themeSeg">
           <button type="button" data-v="auto" aria-pressed="true">Auto</button>
-          <button type="button" data-v="light" aria-pressed="false">Light</button>
-          <button type="button" data-v="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-v="light" aria-pressed="false">Washi</button>
+          <button type="button" data-v="dark" aria-pressed="false">Night</button>
         </div>
       </div>
       <div class="lab">Clock
@@ -244,7 +275,7 @@
       </div>
     </div>
 
-    <p class="tip">Add this page to your Home Screen (Share, then Add to Home Screen), turn the phone or iPad to landscape, and set Auto-Lock to Never or use Guided Access so it stays lit on the charger.</p>
+    <p class="tip-text">Add this page to your Home Screen (Share, then Add to Home Screen), turn the phone or iPad to landscape, and set Auto-Lock to Never or use Guided Access so it stays lit on the charger.</p>
   </div>
 </section>
 
@@ -274,8 +305,39 @@
     return line.st[j] || null;
   }
 
-  function fit(el, base, perChar, len, mult) {
-    el.style.setProperty(base.prop, Math.min(base.max, perChar / Math.max(1, len * mult)).toFixed(2));
+  var board = $("board");
+  function setMode() {
+    var w = $("sign").clientWidth, h = $("sign").clientHeight;
+    board.dataset.mode = (w / Math.max(h, 1) < 1.25) ? "tall" : "wide";
+  }
+
+  /* which stations appear on the line map, with the current one marked */
+  function windowOf(L, idx, dir, want) {
+    var n = L.st.length, list = [], cur = 0;
+    if (L.loop) {
+      want = Math.min(want, n);
+      var half = (want - 1) >> 1;
+      for (var r = -half; r < want - half; r++) { list.push(((idx + r * dir) % n + n) % n); if (r === 0) cur = list.length - 1; }
+      return { list: list, cur: cur, more: true };
+    }
+    function room(step) { var c = 0; while (c < want && idx + step * (c + 1) >= 0 && idx + step * (c + 1) < n) c++; return c; }
+    var ah = room(dir), bh = room(-dir), half2 = (want - 1) >> 1;
+    var a = Math.min(ah, half2), b = Math.min(bh, half2);
+    if (a < half2) b = Math.min(bh, want - 1 - a); else if (b < half2) a = Math.min(ah, want - 1 - b);
+    for (var q = -b; q <= a; q++) { list.push(idx + q * dir); if (q === 0) cur = list.length - 1; }
+    return { list: list, cur: cur, more: ah > 0 };
+  }
+
+  function drawTrack(L, idx, dir) {
+    var box = $("dots"); box.textContent = "";
+    if (S.line === "custom" || !L.st.length) { var d = document.createElement("span"); d.className = "dot here"; box.appendChild(d); $("tip").hidden = false; return; }
+    var w = windowOf(L, idx, dir, board.dataset.mode === "wide" ? 11 : 7);
+    w.list.forEach(function (_, i) {
+      var d = document.createElement("span");
+      d.className = "dot" + (i === w.cur ? " here" : i < w.cur ? " past" : "");
+      box.appendChild(d);
+    });
+    $("tip").hidden = !w.more;
   }
 
   function render() {
@@ -291,22 +353,25 @@
       ch = L.ch; pre = L.pre; num = cur[3]; color = L.color;
     }
     document.documentElement.style.setProperty("--band", color);
+    setMode();
+    var wide = board.dataset.mode === "wide";
 
     $("kanji").textContent = cur[0];
-    $("kana").textContent = cur[1];
+    $("kana").textContent = cur[1]; $("kana").hidden = !cur[1];
     $("romaji").textContent = cur[2];
-    $("kanji").style.setProperty("--k", Math.min(14, 62 / Math.max(1, cur[0].length)).toFixed(2));
-    $("kana").style.setProperty("--h", Math.min(4.5, 62 / Math.max(1, cur[1].length * 1.2)).toFixed(2));
-    $("romaji").style.setProperty("--r", Math.min(7.5, 88 / Math.max(1, cur[2].length * 0.62)).toFixed(2));
-    $("kana").hidden = !cur[1];
+    var kl = Math.max(1, cur[0].length);
+    $("kanji").style.setProperty("--k", (wide ? Math.min(20, 46 / kl) : Math.min(24, 66 / kl)).toFixed(2));
+    $("kana").style.setProperty("--h", Math.min(4.6, (wide ? 52 : 62) / Math.max(1, cur[1].length * 1.5)).toFixed(2));
+    $("romaji").style.setProperty("--r", Math.min(9, (wide ? 56 : 80) / Math.max(1, cur[2].length * 0.62)).toFixed(2));
 
-    $("lk").textContent = prev ? prev[0] : ""; $("ll").textContent = prev ? prev[2] : "";
-    $("rk").textContent = next ? next[0] : ""; $("rl").textContent = next ? next[2] : "";
+    $("lk").textContent = prev ? prev[0] : ""; $("ll").textContent = prev ? prev[2] : ""; $("lt").hidden = !prev;
+    $("rk").textContent = next ? next[0] : ""; $("rl").textContent = next ? next[2] : ""; $("rt").hidden = !next;
 
     $("lineChar").textContent = ch; $("lineChar").hidden = !ch;
     $("codeLine").textContent = pre; $("codeNum").textContent = num; $("codeMark").hidden = !(pre || num);
-    document.title = "Ekimei";
+    drawTrack(L, S.idx, S.dir);
   }
+  if (window.ResizeObserver) new ResizeObserver(function () { var m = board.dataset.mode; setMode(); if (m !== board.dataset.mode) render(); }).observe($("sign"));
 
   /* clock */
   function tick() {

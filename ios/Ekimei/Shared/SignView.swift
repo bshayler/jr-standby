@@ -1,140 +1,238 @@
 import SwiftUI
 
+/// Washi-and-green palette. The brand green is the Yamanote Line colour; the seal red is the hanko stamp.
 struct SignTheme {
     let paper: Color
     let ink: Color
     let muted: Color
+    let brand: Color
+    let seal: Color
 
-    static let light = SignTheme(paper: .white, ink: Color(white: 0.06), muted: Color(white: 0.36))
-    static let dark = SignTheme(paper: .black, ink: .white, muted: Color(white: 0.65))
+    static let light = SignTheme(paper: Color(hex: "#f4f1e4"), ink: Color(hex: "#14281b"), muted: Color(hex: "#5d6e5a"),
+                                 brand: Color(hex: "#80c241"), seal: Color(hex: "#cf3a26"))
+    static let dark = SignTheme(paper: Color(hex: "#0d2216"), ink: Color(hex: "#f1efdd"), muted: Color(hex: "#9db59a"),
+                                brand: Color(hex: "#80c241"), seal: Color(hex: "#e4513a"))
 }
 
-/// Arrow-ended band. The tip is as wide as the band is tall.
-struct ArrowBand: Shape {
+/// Seigaiha: rows of overlapping wave scales, drawn as arcs.
+struct Seigaiha: Shape {
+    let scale: CGFloat
     func path(in r: CGRect) -> Path {
-        let tip = r.height
+        var p = Path()
+        let d = scale * 2, rowH = scale / 2
+        var row = 0
+        var y = r.maxY + rowH
+        while y > r.minY - scale {
+            var x = (row % 2 == 0 ? 0 : scale) - scale
+            while x < r.maxX + scale {
+                for k in [1.0, 0.66, 0.32] {
+                    let rad = scale * k
+                    // Upper half circle as a polyline, so the drawing direction cannot be flipped by the coordinate system.
+                    for s in 0...20 {
+                        let a = Double.pi + Double.pi * Double(s) / 20
+                        let pt = CGPoint(x: x + rad * CGFloat(cos(a)), y: y + rad * CGFloat(sin(a)))
+                        if s == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+                    }
+                }
+                x += d
+            }
+            y -= rowH; row += 1
+        }
+        return p
+    }
+}
+
+struct Triangle: Shape {
+    func path(in r: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: r.minX, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX - tip, y: r.minY))
         p.addLine(to: CGPoint(x: r.maxX, y: r.midY))
-        p.addLine(to: CGPoint(x: r.maxX - tip, y: r.maxY))
         p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
         p.closeSubpath()
         return p
     }
 }
 
-/// The station sign. Lays itself out for a square (small widget) or a wide (medium widget, iPad, app) frame.
+/// The station sign. Wide frames (iPad, medium widget, app) set the name in vertical kanji beside the details;
+/// square and tall frames (small widget, StandBy) stack everything.
 /// The clock uses Text(_:style:), which keeps itself up to date inside widgets.
 struct SignView: View {
     let line: Line
-    let current: Station
-    let previous: Station?
-    let next: Station?
+    let index: Int
+    let dir: Int
     let theme: SignTheme
+
+    private var current: Station { line.stations[index] }
+    private var previous: Station? { line.neighbour(of: index, step: -dir) }
+    private var next: Station? { line.neighbour(of: index, step: dir) }
+
+    private func mincho(_ size: CGFloat) -> Font { .custom("HiraMinProN-W6", fixedSize: size) }
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            let compact = w / max(h, 1) < 1.4
-            let u = compact ? w / 60 : min(w / 100, h / 52)
+            let wide = w / max(h, 1) >= 1.25
+            let u = wide ? min(w / 100, h / 52) : w / 60
 
-            VStack(spacing: u * 1.5) {
-                header(u: u, compact: compact)
-                Spacer(minLength: 0)
-                nameBlock(u: u, compact: compact)
-                Spacer(minLength: 0)
-                strip(u: u, compact: compact)
+            ZStack {
+                theme.paper
+                Seigaiha(scale: u * 5.5)
+                    .stroke(theme.brand.opacity(0.26), lineWidth: u * 0.3)
+                    .frame(height: h * 0.44)
+                    .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+
+                if wide {
+                    HStack(spacing: u * 4) {
+                        verticalName(u: u)
+                            .padding(.trailing, u * 4)
+                            .overlay(alignment: .trailing) { Rectangle().fill(theme.brand).frame(width: u * 0.5) }
+                        VStack(alignment: .leading, spacing: u * 1.5) {
+                            header(u: u)
+                            Spacer(minLength: 0)
+                            reading(u: u, wide: true)
+                            Spacer(minLength: 0)
+                            strip(u: u, count: 11, full: true)
+                        }
+                    }
+                    .padding(.horizontal, u * 4).padding(.vertical, u * 3.2)
+                } else {
+                    VStack(spacing: u * 1.5) {
+                        header(u: u)
+                        Spacer(minLength: 0)
+                        horizontalName(u: u)
+                        reading(u: u, wide: false)
+                        Spacer(minLength: 0)
+                        strip(u: u, count: 7, full: false)
+                    }
+                    .padding(.horizontal, u * 3.5).padding(.vertical, u * 3)
+                }
             }
-            .padding(.horizontal, u * (compact ? 3.5 : 4))
-            .padding(.vertical, u * 3)
             .frame(width: w, height: h)
-            .background(theme.paper)
         }
     }
 
-    private func header(u: CGFloat, compact: Bool) -> some View {
-        let box = u * (compact ? 6 : 6)
-        return HStack(spacing: u * 1.4) {
+    // MARK: name
+
+    private func verticalName(u: CGFloat) -> some View {
+        let chars = Array(current.kanji)
+        let size = u * min(20, 46 / CGFloat(max(1, chars.count)))
+        return VStack(spacing: size * 0.04) {
+            ForEach(Array(chars.enumerated()), id: \.offset) { _, c in
+                Text(c == "ー" ? "｜" : String(c)).font(mincho(size))
+            }
+        }
+        .foregroundStyle(theme.ink)
+        .frame(maxHeight: .infinity)
+    }
+
+    private func horizontalName(u: CGFloat) -> some View {
+        Text(current.kanji)
+            .font(mincho(u * min(20, 54 / CGFloat(max(1, current.kanji.count)))))
+            .tracking(u * 0.3)
+            .lineLimit(1).minimumScaleFactor(0.3)
+            .foregroundStyle(theme.ink)
+    }
+
+    private func reading(u: CGFloat, wide: Bool) -> some View {
+        VStack(alignment: wide ? .leading : .center, spacing: u * 0.6) {
+            Text(current.kana)
+                .font(mincho(u * 4.4)).tracking(u * 1.0)
+                .foregroundStyle(theme.muted)
+            Text(current.romaji)
+                .font(.system(size: u * (wide ? 9 : 7), weight: .bold))
+                .foregroundStyle(theme.ink)
+        }
+        .lineLimit(1).minimumScaleFactor(0.3)
+    }
+
+    // MARK: header
+
+    private func header(u: CGFloat) -> some View {
+        let box = u * 6.4
+        return HStack(spacing: u * 1.6) {
             Text(Date(), style: .time)
-                .font(.system(size: u * (compact ? 4.6 : 5.4), weight: .bold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .font(.system(size: u * 5.2, weight: .bold)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(theme.ink)
             Spacer(minLength: 0)
             VStack(spacing: 0) {
-                Text(line.pre).font(.system(size: u * 1.7, weight: .bold))
-                Text(current.number).font(.system(size: u * 2.6, weight: .bold)).monospacedDigit()
+                Text(line.pre).font(mincho(u * 1.7))
+                Text(current.number).font(mincho(u * 3.3)).monospacedDigit()
             }
-            .foregroundStyle(theme.ink)
+            .foregroundStyle(Color(hex: "#fff7ea"))
             .frame(width: box, height: box)
-            .overlay(Circle().stroke(line.tint, lineWidth: u * 0.45))
+            .background(RoundedRectangle(cornerRadius: u * 0.9).fill(theme.seal))
+            .rotationEffect(.degrees(-4))
             Text(line.ch)
-                .font(.system(size: u * 3.8, weight: .black))
-                .foregroundStyle(theme.ink)
+                .font(mincho(u * 3.6))
+                .foregroundStyle(.white)
                 .frame(width: box, height: box)
-                .overlay(RoundedRectangle(cornerRadius: u * 0.5).stroke(theme.ink, lineWidth: u * 0.45))
+                .background(Circle().fill(line.tint))
         }
         .frame(height: box)
     }
 
-    private func nameBlock(u: CGFloat, compact: Bool) -> some View {
-        VStack(spacing: u * 0.8) {
-            Text(current.kanji)
-                .font(.system(size: u * (compact ? 15 : 14), weight: .black))
-                .tracking(u * 0.3)
-            Text(current.kana)
-                .font(.system(size: u * (compact ? 4 : 4.5), weight: .medium))
-                .tracking(u * 0.5)
-            Text(current.romaji)
-                .font(.system(size: u * (compact ? 6.5 : 7.5), weight: .bold))
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.3)
-        .foregroundStyle(theme.ink)
-        .multilineTextAlignment(.center)
-    }
+    // MARK: line map
 
-    private func strip(u: CGFloat, compact: Bool) -> some View {
-        let bandH = u * (compact ? 5.5 : 7)
+    private func strip(u: CGFloat, count: Int, full: Bool) -> some View {
+        let win = line.mapWindow(index: index, dir: dir, count: count)
         return VStack(spacing: u) {
-            ZStack {
-                ArrowBand().fill(line.tint)
-                Rectangle().fill(Color.white.opacity(0.45)).frame(width: bandH, height: bandH)
+            HStack(spacing: 0) {
+                ZStack {
+                    Capsule().fill(line.tint).frame(height: u * 1.2)
+                    HStack(spacing: 0) {
+                        ForEach(win.indices.indices, id: \.self) { i in
+                            dot(i: i, cur: win.current, u: u)
+                            if i < win.indices.count - 1 { Spacer(minLength: 0) }
+                        }
+                    }
+                }
+                .frame(height: u * 6)
+                if win.hasNext {
+                    Triangle().fill(line.tint).frame(width: u * 3.2, height: u * 4.2).padding(.leading, -u * 0.6)
+                }
             }
-            .frame(height: bandH)
-
             HStack(alignment: .top) {
-                neighbour(previous, u: u, compact: compact, trailing: false)
+                neighbour(previous, tag: "前", u: u, full: full, trailing: false)
                 Spacer(minLength: u * 3)
-                neighbour(next, u: u, compact: compact, trailing: true)
+                neighbour(next, tag: "次", u: u, full: full, trailing: true)
             }
         }
     }
 
-    private func neighbour(_ s: Station?, u: CGFloat, compact: Bool, trailing: Bool) -> some View {
+    @ViewBuilder
+    private func dot(i: Int, cur: Int, u: CGFloat) -> some View {
+        if i == cur {
+            Circle().fill(theme.paper)
+                .overlay(Circle().stroke(theme.seal, lineWidth: u * 0.8))
+                .frame(width: u * 5.2, height: u * 5.2)
+                .background(Circle().stroke(line.tint, lineWidth: u * 0.5).padding(-u * 0.8))
+        } else {
+            Circle().fill(i < cur ? line.tint : theme.paper)
+                .overlay(Circle().stroke(line.tint, lineWidth: u * 0.5))
+                .frame(width: u * 2.2, height: u * 2.2)
+        }
+    }
+
+    private func neighbour(_ s: Station?, tag: String, u: CGFloat, full: Bool, trailing: Bool) -> some View {
         VStack(alignment: trailing ? .trailing : .leading, spacing: u * 0.2) {
-            Text(s?.kanji ?? " ")
-                .font(.system(size: u * (compact ? 3.8 : 3), weight: .bold))
-                .foregroundStyle(theme.ink)
-            if !compact {
-                Text(s?.romaji ?? " ")
-                    .font(.system(size: u * 2.1, weight: .medium))
-                    .foregroundStyle(theme.muted)
+            if full {
+                Text(s == nil ? " " : tag).font(.system(size: u * 2.1, weight: .bold)).foregroundStyle(theme.brand)
+            }
+            Text(s?.kanji ?? " ").font(mincho(u * (full ? 3.2 : 3.8))).foregroundStyle(theme.ink)
+            if full {
+                Text(s?.romaji ?? " ").font(.system(size: u * 2.1, weight: .medium)).foregroundStyle(theme.muted)
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
+        .lineLimit(1).minimumScaleFactor(0.5)
     }
 }
 
 #Preview("Wide", traits: .fixedLayout(width: 844, height: 390)) {
-    let l = Line.fallback
-    SignView(line: l, current: l.stations[1], previous: l.stations[0], next: l.stations[2], theme: .light)
+    SignView(line: Line.fallback, index: 1, dir: 1, theme: .dark)
 }
 
 #Preview("Small", traits: .fixedLayout(width: 170, height: 170)) {
-    let l = Line.fallback
-    SignView(line: l, current: l.stations[1], previous: l.stations[0], next: l.stations[2], theme: .dark)
+    SignView(line: Line.fallback, index: 1, dir: 1, theme: .light)
 }

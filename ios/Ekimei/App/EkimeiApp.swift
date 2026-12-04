@@ -38,7 +38,7 @@ struct ContentView: View {
                         }
                     }
                     Toggle("Reverse direction", isOn: $reversed)
-                    Toggle("Black sign", isOn: $dark)
+                    Toggle("Night colours", isOn: $dark)
                 }
                 Section("Preview") {
                     sign.aspectRatio(2.1, contentMode: .fit)
@@ -65,10 +65,6 @@ struct ContentView: View {
     }
 
     private var sign: some View {
-        SignView(line: line,
-                 current: line.stations[safeIndex],
-                 previous: line.neighbour(of: safeIndex, step: -dir),
-                 next: line.neighbour(of: safeIndex, step: dir),
-                 theme: theme)
+        SignView(line: line, index: safeIndex, dir: dir, theme: theme)
     }
 }

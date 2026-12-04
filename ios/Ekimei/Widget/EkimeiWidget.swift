@@ -83,11 +83,7 @@ struct EkimeiEntryView: View {
 
     var body: some View {
         let line = entry.line
-        SignView(line: line,
-                 current: line.stations[entry.index],
-                 previous: line.neighbour(of: entry.index, step: -entry.dir),
-                 next: line.neighbour(of: entry.index, step: entry.dir),
-                 theme: theme)
+        SignView(line: line, index: entry.index, dir: entry.dir, theme: theme)
             .containerBackground(for: .widget) { theme.paper }
     }
 }

@@ -1,5 +1,7 @@
 # ekimei 駅名
 
+A Japanese station-board clock in washi cream and Yamanote green: the station name in vertical kanji, a red hanko seal with the station number, and a line map with the current stop ringed.
+
 JR-style station name signs with a live clock, for a desk or bedside iPhone or iPad.
 
 ![sign](docs/sign.png)
@@ -94,8 +96,8 @@ Then on the device: long-press the Home Screen, add the **Ekimei** widget, long-
 
 Notes on StandBy:
 
-- StandBy shows small widgets, so the small layout is the one that matters. It is a square version of the sign with the station name, band, neighbouring stations and a live clock.
-- StandBy removes the widget background and, in Night Mode, tints everything red. The sign switches to black when the background is removed.
+- StandBy shows small widgets, so the small layout is the one that matters. It is a square version of the sign with the station name, a line map of nearby stops, the neighbouring stations and a live clock.
+- StandBy removes the widget background and, in Night Mode, tints everything red. The sign switches to its deep-green night colours when the background is removed.
 - Ride mode pre-computes the next 12 hours of stations as timeline entries, so the sign moves along the line without waking the app.
 - The app has a full-screen mode that keeps the display awake, if you want the wide sign instead of a widget.
 

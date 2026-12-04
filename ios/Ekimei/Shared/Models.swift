@@ -48,6 +48,28 @@ struct Line: Codable, Identifiable, Hashable {
         return stations.indices.contains(j) ? stations[j] : nil
     }
 
+    /// The stations shown on the line map: up to `count` around `index`, ordered so "next" is on the right.
+    /// `current` is the position of `index` inside `indices`; `hasNext` says whether to draw the arrow head.
+    func mapWindow(index: Int, dir: Int, count: Int) -> (indices: [Int], current: Int, hasNext: Bool) {
+        let n = stations.count
+        guard n > 0 else { return ([], 0, false) }
+        if loop {
+            let want = min(count, n), half = (want - 1) / 2
+            let list = (-half..<(want - half)).map { (((index + $0 * dir) % n) + n) % n }
+            return (list, half, true)
+        }
+        func room(_ step: Int) -> Int {
+            var c = 0
+            while c < count, stations.indices.contains(index + step * (c + 1)) { c += 1 }
+            return c
+        }
+        let ahead = room(dir), behind = room(-dir), half = (count - 1) / 2
+        var a = min(ahead, half), b = min(behind, half)
+        if a < half { b = min(behind, count - 1 - a) } else if b < half { a = min(ahead, count - 1 - b) }
+        let list = (-b...a).map { index + $0 * dir }
+        return (list, b, ahead > 0)
+    }
+
     /// Station index after `steps` moves in `dir` (+1 / -1). Loop lines wrap; linear lines bounce at the ends.
     /// Returns the new index and the direction of travel at that point.
     func advance(from index: Int, dir: Int, steps: Int) -> (index: Int, dir: Int) {
