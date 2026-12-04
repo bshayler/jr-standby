@@ -24,7 +24,11 @@ struct ContentView: View {
             Form {
                 Section("Line") {
                     Picker("Line", selection: $lineID) {
-                        ForEach(Line.all) { Text($0.name).tag($0.id) }
+                        ForEach(Line.companies, id: \.self) { company in
+                            Section(company) {
+                                ForEach(Line.all.filter { $0.company == company }) { Text($0.name).tag($0.id) }
+                            }
+                        }
                     }
                     .onChange(of: lineID) { _, _ in index = line.start }
                     Picker("Station", selection: $index) {

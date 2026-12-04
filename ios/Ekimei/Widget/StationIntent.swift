@@ -1,6 +1,43 @@
 import AppIntents
 import WidgetKit
 
+// MARK: - Line entity
+
+struct LineEntity: AppEntity {
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Line")
+    static let defaultQuery = LineQuery()
+
+    let id: String
+    let title: String
+    let company: String
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(title)", subtitle: "\(company)")
+    }
+
+    init?(id: String) {
+        guard let line = Line.find(id) else { return nil }
+        self.id = id; title = line.name; company = line.company
+    }
+
+    static var everyLine: [LineEntity] { Line.all.compactMap { LineEntity(id: $0.id) } }
+}
+
+struct LineQuery: EntityStringQuery {
+    func entities(for identifiers: [String]) async throws -> [LineEntity] {
+        identifiers.compactMap { LineEntity(id: $0) }
+    }
+
+    func entities(matching string: String) async throws -> [LineEntity] {
+        let q = string.lowercased()
+        return LineEntity.everyLine.filter { $0.title.lowercased().contains(q) || $0.company.lowercased().contains(q) }
+    }
+
+    func suggestedEntities() async throws -> [LineEntity] { LineEntity.everyLine }
+
+    func defaultResult() async -> LineEntity? { LineEntity(id: "yamanote") }
+}
+
 // MARK: - Station entity
 
 /// A station on one particular line. Interchange stations appear once per line.
@@ -17,42 +54,45 @@ struct StationEntity: AppEntity {
         DisplayRepresentation(title: "\(title)", subtitle: "\(lineName)")
     }
 
-    init(id: String, title: String, lineName: String) {
-        self.id = id; self.title = title; self.lineName = lineName
-    }
-
     init?(id: String) {
         let parts = id.split(separator: ":")
         guard parts.count == 2, let i = Int(parts[1]),
               let line = Line.find(String(parts[0])), line.stations.indices.contains(i) else { return nil }
         let s = line.stations[i]
-        self.init(id: id, title: "\(line.pre)\(s.number)  \(s.kanji)  \(s.romaji)", lineName: line.name)
+        self.id = id
+        self.title = "\(line.pre)\(s.number)  \(s.kanji)  \(s.romaji)"
+        self.lineName = line.name
     }
 
-    static var everyStation: [StationEntity] {
-        Line.all.flatMap { line in
-            line.stations.indices.compactMap { StationEntity(id: "\(line.id):\($0)") }
-        }
+    static func stations(of line: Line) -> [StationEntity] {
+        line.stations.indices.compactMap { StationEntity(id: "\(line.id):\($0)") }
     }
 }
 
+/// Lists only the stations of the line chosen in the same widget configuration, so the picker stays short.
 struct StationQuery: EntityStringQuery {
+    @IntentParameterDependency<StationSignIntent>(\.$line)
+    var intent
+
+    private var selectedLine: Line {
+        if let id = intent?.line?.id, let line = Line.find(id) { return line }
+        return Line.find("yamanote") ?? Line.all[0]
+    }
+
     func entities(for identifiers: [String]) async throws -> [StationEntity] {
         identifiers.compactMap { StationEntity(id: $0) }
     }
 
     func entities(matching string: String) async throws -> [StationEntity] {
         let q = string.lowercased()
-        return StationEntity.everyStation.filter {
-            $0.title.lowercased().contains(q) || $0.lineName.lowercased().contains(q)
-        }
+        return StationEntity.stations(of: selectedLine).filter { $0.title.lowercased().contains(q) }
     }
 
-    func suggestedEntities() async throws -> [StationEntity] { StationEntity.everyStation }
+    func suggestedEntities() async throws -> [StationEntity] { StationEntity.stations(of: selectedLine) }
 
     func defaultResult() async -> StationEntity? {
-        let yamanote = Line.find("yamanote")
-        return StationEntity(id: "yamanote:\(yamanote?.start ?? 0)")
+        let line = selectedLine
+        return StationEntity(id: "\(line.id):\(line.start)")
     }
 }
 
@@ -94,6 +134,9 @@ enum Appearance: String, AppEnum {
 struct StationSignIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Station sign"
     static let description = IntentDescription("Show a JR-style station sign.")
+
+    @Parameter(title: "Line")
+    var line: LineEntity?
 
     @Parameter(title: "Station")
     var station: StationEntity?

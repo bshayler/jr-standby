@@ -29,6 +29,7 @@ struct Station: Codable, Hashable {
 struct Line: Codable, Identifiable, Hashable {
     let id: String
     let name: String
+    let company: String   // e.g. "JR East"
     let ch: String          // single kanji shown in the boxed line mark
     let pre: String         // station code letters, e.g. "JY"
     let color: String       // hex, e.g. "#80c241"
@@ -78,9 +79,15 @@ extension Line {
 
     static func find(_ id: String) -> Line? { all.first { $0.id == id } }
 
+    /// Company names in the order they first appear in the data file.
+    static var companies: [String] {
+        var seen = Set<String>()
+        return all.map(\.company).filter { seen.insert($0).inserted }
+    }
+
     /// Only used if data/lines.json is missing from the bundle.
     static let fallback = Line(
-        id: "yamanote", name: "Yamanote Line 山手線", ch: "山", pre: "JY", color: "#80c241", loop: true, start: 1,
+        id: "yamanote", name: "Yamanote Line 山手線", company: "JR East", ch: "山", pre: "JY", color: "#80c241", loop: true, start: 1,
         stations: [
             Station(kanji: "恵比寿", kana: "えびす", romaji: "Ebisu", number: "21"),
             Station(kanji: "渋谷", kana: "しぶや", romaji: "Shibuya", number: "20"),

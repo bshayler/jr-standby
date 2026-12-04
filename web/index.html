@@ -253,7 +253,7 @@
 (function () {
   var LINES = {};
   (window.EKIMEI_LINES || []).forEach(function (l) {
-    LINES[l.id] = { name: l.name, ch: l.ch, pre: l.pre, color: l.color, loop: l.loop, start: l.start, st: l.stations };
+    LINES[l.id] = { company: l.company, name: l.name, ch: l.ch, pre: l.pre, color: l.color, loop: l.loop, start: l.start, st: l.stations };
   });
   LINES.custom = { name: "Custom", ch: "", pre: "", color: "#80c241", loop: false, start: 0, st: [] };
 
@@ -334,7 +334,12 @@
   /* settings */
   function fillLines() {
     var sel = $("lineSel"); sel.textContent = "";
-    Object.keys(LINES).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = LINES[k].name; sel.appendChild(o); });
+    var groups = {};
+    Object.keys(LINES).forEach(function (k) {
+      var co = LINES[k].company || "Custom";
+      if (!groups[co]) { groups[co] = document.createElement("optgroup"); groups[co].label = co; sel.appendChild(groups[co]); }
+      var o = document.createElement("option"); o.value = k; o.textContent = LINES[k].name; groups[co].appendChild(o);
+    });
     sel.value = S.line;
   }
   function fillStations() {

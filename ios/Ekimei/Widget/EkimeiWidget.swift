@@ -19,14 +19,16 @@ struct SignEntry: TimelineEntry {
 struct Provider: AppIntentTimelineProvider {
     private static var fallbackLine: Line { Line.find("yamanote") ?? Line.all[0] }
 
-    /// Resolves the configured station, or Shibuya when nothing has been picked yet.
+    /// Resolves the configured line and station, or Shibuya when nothing has been picked yet.
+    /// If the line was changed after a station was picked, the line's default station is used.
     private func base(_ cfg: StationSignIntent) -> (line: Line, index: Int, dir: Int) {
         var line = Self.fallbackLine
+        if let id = cfg.line?.id, let l = Line.find(id) { line = l }
         var index = line.start
         if let id = cfg.station?.id {
             let parts = id.split(separator: ":")
-            if parts.count == 2, let l = Line.find(String(parts[0])), let i = Int(parts[1]),
-               l.stations.indices.contains(i) { line = l; index = i }
+            if parts.count == 2, parts[0] == Substring(line.id), let i = Int(parts[1]),
+               line.stations.indices.contains(i) { index = i }
         }
         // The Yamanote Line list runs clockwise; the reference sign (Shibuya, next Harajuku) travels the other way.
         let natural = line.loop ? -1 : 1
