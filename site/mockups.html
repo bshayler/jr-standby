@@ -7,6 +7,13 @@ body{margin:0;background:#222;display:flex;gap:30px;padding:30px;width:max-conte
 .dev .screen{margin:0}
 .glow{filter:blur(40px)}
 .sh{filter:blur(18px);background:#000;opacity:.55}
+
+.dev::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 28%,transparent 40%,transparent 70%,rgba(255,255,255,.05) 100%)}
+.dev{box-shadow:0 0 0 2px #3a3a3a,0 0 0 4px #0b0b0b,inset 0 0 0 1px rgba(255,255,255,.08)}
+.spill{position:absolute;pointer-events:none;mix-blend-mode:screen;filter:blur(30px)}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.35}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.45) 100%)}
+.refl{position:absolute;pointer-events:none;filter:blur(3px);opacity:.28;-webkit-mask:linear-gradient(rgba(0,0,0,.9),transparent 55%);mask:linear-gradient(rgba(0,0,0,.9),transparent 55%)}
 </style></head><body>
 
 <!-- A: nightstand with lamp -->
@@ -101,4 +108,15 @@ body{margin:0;background:#222;display:flex;gap:30px;padding:30px;width:max-conte
    
   </div></div>
 </div>
-</body></html>
+<script>
+const noise="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.2 -.1"/></filter><rect width="400" height="400" filter="url(#n)"/></svg>');
+const cfg={a:{blur:[0,1,2,3],px:3,spill:[40,470,420,120,'rgba(128,194,65,.35)'],soft:1},
+           b:{blur:[0,1,2,3],px:4,spill:[40,520,360,110,'rgba(160,210,120,.30)'],soft:1},
+           c:{blur:[0,1,2,3,4,5,6,7,8],px:5,spill:[110,730,520,110,'rgba(128,194,65,.35)'],soft:1}};
+for(const id in cfg){const s=document.getElementById(id),c=cfg[id];
+ [...s.children].forEach((el,i)=>{if(c.blur.includes(i)) el.style.filter=(el.style.filter||'')+' blur('+c.px+'px)'});
+ const sp=document.createElement('div');sp.className='spill';const [l,tp,w,h,col]=c.spill;
+ sp.style.cssText+=`left:${l}px;top:${tp}px;width:${w}px;height:${h}px;background:radial-gradient(ellipse,${col},transparent 70%)`;s.appendChild(sp);
+ const g=document.createElement('div');g.className='grain';g.style.backgroundImage='url("'+noise+'")';s.appendChild(g);
+ const v=document.createElement('div');v.className='vig';s.appendChild(v);}
+</script></body></html>
