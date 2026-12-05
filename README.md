@@ -90,7 +90,7 @@ xcodegen                      # creates Ekimei.xcodeproj from project.yml
 open Ekimei.xcodeproj
 ```
 
-Before building, set your team and bundle ids (`com.example.ekimei` and `com.example.ekimei.widget` in `project.yml`, or in Xcode).
+Before building, set your team and bundle ids (`com.bshayler.ekimei` and `com.bshayler.ekimei.widget` in `project.yml`, or in Xcode).
 
 Then on the device: long-press the Home Screen, add the **Ekimei** widget, long-press it and choose Edit Widget to pick a station, direction, ride mode and appearance. Put the phone in landscape on a charger and StandBy will show it.
 
@@ -126,5 +126,5 @@ Add **Sign – Left** (station name) and **Sign – Right** (clock and line map)
 Both take their settings from the app (line, station, direction, ride mode, appearance), so you change them in one place.
 **Background** can be *Sign colours*, *Black* or *None*. iOS may strip widget backgrounds in StandBy itself.
 
-Setup: the app and the widget share settings through an App Group. Change `group.com.example.ekimei` in
+Setup: the app and the widget share settings through an App Group. Change `group.com.bshayler.ekimei` in
 `SharedSettings.swift` and `project.yml` to your own, and enable the App Groups capability for both targets.

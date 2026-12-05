@@ -70,7 +70,7 @@ struct SignSettings: Codable, Equatable {
     /// Width of the gap between the Left and Right widgets, in sign units (6 is about right on iPhone).
     var seam: Double = 6
 
-    static let groupID = "group.com.example.ekimei"
+    static let groupID = "group.com.bshayler.ekimei"
     private static let key = "signSettings"
     private static var defaults: UserDefaults { UserDefaults(suiteName: groupID) ?? .standard }
 
