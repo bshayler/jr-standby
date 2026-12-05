@@ -72,6 +72,10 @@ struct ContentView: View {
                 } footer: {
                     Text("Full screen keeps the display awake. Turn the device to landscape and put it on a charger.")
                 }
+                Section("About") {
+                    Text("Station data from English Wikipedia, licensed CC BY-SA 4.0. Ekimei is an independent app and is not affiliated with any railway company.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
             .navigationTitle("Ekimei 駅名")
             .onChange(of: s) { _, new in new.save() }

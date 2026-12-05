@@ -25,6 +25,8 @@ targets:
       path: ios/Ekimei/App/Info.plist
       properties:
         UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleDisplayName: Ekimei
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

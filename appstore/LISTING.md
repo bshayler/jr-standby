@@ -1,0 +1,78 @@
+# App Store listing: Ekimei
+
+Everything to paste into App Store Connect. Character counts are checked.
+
+## App information
+| Field | Value | Limit |
+|---|---|---|
+| Name | Ekimei – Station Sign Clock (27) | 30 |
+| Subtitle | Japan station sign for StandBy (30) | 30 |
+| Keywords | `japanese,train,railway,tokyo,yamanote,widget,nightstand,desk,kanji,osaka,transit,subway,shinkansen` (98) | 100 |
+| Promotional text | Turn your StandBy screen into a Japanese station sign. Pick a line and a stop, and let the next station roll in as you work. (124) | 170 |
+| Category | Primary: Lifestyle · Secondary: Utilities | |
+| Price | Tier 1 ($0.99) | |
+| Age rating | 4+ (answer "None" to every question) | |
+| Copyright | 2026 Brian Shayler | |
+| Support URL | https://bshayler.github.io/jr-standby/site/support.html | |
+| Marketing URL | https://bshayler.github.io/jr-standby/site/ | |
+| Privacy Policy URL | https://bshayler.github.io/jr-standby/site/privacy.html | |
+
+The keyword field leaves out words already in the name and subtitle (station, sign, clock, StandBy, Japan). It avoids "JR" and other companies' names.
+
+## Description
+Ekimei turns your charging iPhone into a Japanese station name sign with a live clock.
+
+Pick a line and a station and your StandBy screen becomes a washi-and-green sign with the name in kanji, the reading in hiragana and romaji, the station number in a red seal and a line map with the next stop.
+
+TWO WIDGETS, ONE SIGN
+Add Sign – Left and Sign – Right side by side in StandBy. Set the background to None and the green line runs straight across the gap between them. A seam slider lets you fine-tune it on your phone.
+
+45 LINES, OVER 1,000 STATIONS
+Yamanote, Chūō, Keihin-Tōhoku, Shōnan-Shinjuku, Tōzai, Osaka Loop, Kansai and more, plus Hokkaido, Shikoku and Kyushu lines. Station numbers and readings are checked line by line.
+
+RIDE MODE
+Let the sign move to the next station every 5, 15 or 30 minutes, as if you were on the train.
+
+THREE WAYS TO LOOK
+Washi cream, forest green, or pure black so only the sign glows. Switch background to None, Black or Sign colours.
+
+ALSO ON iPAD AND HOME SCREEN
+Use the full-screen sign on iPad, or add the configurable Station Sign widget to your Home Screen.
+
+PRIVATE BY DESIGN
+No account, no ads, no tracking. Everything works offline and nothing leaves your device.
+
+One purchase, no subscription.
+
+Ekimei is an independent app and is not affiliated with any railway company. Station data from English Wikipedia (CC BY-SA 4.0).
+
+## What's New (version 1.0)
+First release: Left and Right StandBy widgets, 45 lines, ride mode, and three looks.
+
+## App Privacy (App Store Connect › App Privacy)
+Select **Data Not Collected**. The app has no network access, analytics or accounts.
+
+## Export compliance
+The app uses no encryption beyond Apple's. `ITSAppUsesNonExemptEncryption` is already set to NO in the project, so you won't be asked on each upload.
+
+## Review notes
+Ekimei is a clock and sign for the iPhone StandBy screen. No sign-in is required.
+To see the widgets: (1) open the app and choose a line and station, (2) go to Settings › StandBy and turn it on, (3) put the iPhone on its side on a charger, (4) touch and hold the widget screen, tap +, and add "Sign – Left" and "Sign – Right" from Ekimei.
+The app works offline. Station data comes from English Wikipedia (CC BY-SA 4.0); attribution is in the app (About) and on the website.
+
+## Screenshots (appstore/screenshots)
+| Display | Size | Files |
+|---|---|---|
+| iPhone 6.9" | 1320 × 2868 | iphone-1.png … iphone-5.png |
+| iPad 13" | 2064 × 2752 | ipad-1.png … ipad-5.png |
+
+These are marketing frames drawn from the app's design. Apple expects screenshots to show the app in use. Before submitting, replace shot 3 (the settings list) with a real simulator screenshot, and drop a real StandBy photo into the device frames if you can. Regenerate frames from `appstore/shots.html`.
+
+## Submission checklist
+1. Join the Apple Developer Program ($99/year). Done if you can already upload builds.
+2. Set `APP_STORE_URL` on the website and replace the support email in `site/support.html`.
+3. In Xcode, set the version to 1.0 and the build number, then Product › Archive and upload.
+4. In App Store Connect create the app with the bundle ID `com.bshayler.ekimei`.
+5. Paste the text above, upload the screenshots, set price tier 1, fill App Privacy and choose the build.
+6. Add Sign – Left / Sign – Right to your review notes if Apple asks how to see the widgets.
+7. Submit for review.

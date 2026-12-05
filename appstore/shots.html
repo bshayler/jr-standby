@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../site/style.css">
+<style>
+body{margin:0;background:#111}
+.shot{position:relative;overflow:hidden;container-type:size;font-family:-apple-system,"Hiragino Sans",IPAGothic,sans-serif;margin-bottom:40px}
+.shot.cream{background:#f6efdc;color:#1f2a1c}
+.shot.deep{background:#0d2216;color:#f1efdd}
+.shot.cream::after,.shot.deep::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34cqh;opacity:.45;pointer-events:none;
+ background:radial-gradient(circle at 50% 100%,transparent 58%,#80c241 59%,#80c241 61%,transparent 62%) 0 0/9cqw 4.5cqw,
+ radial-gradient(circle at 50% 100%,transparent 38%,#80c241 39%,#80c241 41%,transparent 42%) 0 0/9cqw 4.5cqw;
+ -webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+.cap{position:absolute;left:8cqw;right:8cqw;top:7cqh;z-index:2}
+.cap small{display:block;font-weight:700;letter-spacing:.16em;font-size:2.6cqw;color:#2f6b2f;text-transform:uppercase;margin-bottom:2cqw}
+.deep .cap small{color:#80c241}
+.cap h2{font:700 9.6cqw/1.06 "Hiragino Mincho ProN","Noto Serif JP",Georgia,serif;margin:0;letter-spacing:-.01em}
+.cap p{font-size:3.7cqw;line-height:1.35;margin:2.4cqw 0 0;opacity:.7;max-width:80%}
+.ph{position:absolute;left:50%;transform:translateX(-50%);width:88cqw;background:#000;border-radius:7cqw;padding:2.6cqw;box-shadow:0 4cqw 8cqw -2cqw rgba(13,34,22,.5),0 0 0 .5cqw #2b2b2b;z-index:2}
+.ph .screen{width:100%}
+.washi.screen{background:#f6efdc;color:#1f2a1c}
+.washi .reading small,.washi .date,.washi .next{color:#5b6a56}.washi .next b{color:#1f2a1c}
+.washi .band em{background:#f6efdc}.washi .band-labels{color:#1f2a1c}
+.pair{display:block;width:100%;border-radius:3cqw}
+.ui{background:#f2f2f7;color:#000;border-radius:5.4cqw;overflow:hidden;font-size:2.6cqw}
+.ui .bar{padding:3cqw 4cqw 1.4cqw;font:700 5cqw -apple-system,sans-serif}
+.ui .grp{background:#fff;margin:1.4cqw 3cqw;border-radius:2cqw;overflow:hidden}
+.ui .row{display:flex;justify-content:space-between;padding:1.6cqw 3cqw;border-bottom:1px solid #e5e5ea;align-items:center}
+.ui .row:last-child{border:0}.ui .row i{width:3cqw;height:3cqw;border-radius:50%;display:inline-block;margin-right:1.4cqw;vertical-align:middle}
+.ui .h{font-size:2.1cqw;color:#8a8a8e;text-transform:uppercase;margin:2cqw 4.4cqw 0}
+.ui .sel{color:#007aff}
+.pad .lookgrp,.pad .row.ride{display:none}
+</style></head><body><div id="out"></div>
+<script>
+const stops={
+ shibuya:{n:'20',k:'渋谷',h:'しぶや',r:'Shibuya',prev:'恵比寿',next:'原宿',nr:'Harajuku',t:'9:10'},
+ harajuku:{n:'19',k:'原宿',h:'はらじゅく',r:'Harajuku',prev:'渋谷',next:'代々木',nr:'Yoyogi',t:'9:15'},
+ yoyogi:{n:'18',k:'代々木',h:'よよぎ',r:'Yoyogi',prev:'原宿',next:'新宿',nr:'Shinjuku',t:'9:20'}};
+function sign(s,cls=''){return `<div class="screen ${cls}">
+ <span class="seal">JY<b>${s.n}</b></span><span class="mark serif">山</span>
+ <div class="vname serif" style="${s.k.length>2?'font-size:7.6cqw;top:12cqw':''}">${[...s.k].map(c=>`<span>${c}</span>`).join('')}</div><div class="rvline"></div>
+ <div class="reading"><small class="serif">${s.h}</small><b>${s.r}</b></div>
+ <div class="clock">${s.t}<small>PM</small></div><div class="date">Sat, Dec 5</div>
+ <div class="next">次は<b>${s.next}</b>${s.nr}</div>
+ <div class="band"><i></i><s></s><em style="left:6%"></em><em style="left:17%"></em><em style="left:28%"></em><em class="now" style="left:40%"></em><em style="left:58%"></em><em style="left:69%"></em><em style="left:80%"></em><em style="left:91%"></em></div>
+ <div class="band-labels"><span>${s.prev}</span><span>${s.next}</span></div></div>`}
+const cap=(a,b,c)=>`<div class="cap"><small>${a}</small><h2>${b}</h2>${c?`<p>${c}</p>`:''}</div>`;
+const lines=[['Yamanote Line','山','#80c241',1],['Chūō Line Rapid','中','#f15a22',0],['Keihin-Tōhoku Line','京','#00b2e5',0],['Shōnan-Shinjuku Line','湘','#e21f26',0],['Osaka Loop Line','環','#e4002b',0],['Hokkaido · Shikoku · Kyushu','…','#0072bc',0]];
+const list=`<div class="ui"><div class="bar">Ekimei 駅名</div><div class="h">Line</div><div class="grp">${lines.map(l=>`<div class="row"><span><i style="background:${l[2]}"></i>${l[0]}</span>${l[3]?'<span class="sel">✓</span>':''}</div>`).join('')}</div>
+ <div class="h">Station</div><div class="grp"><div class="row"><span>JY20 渋谷 Shibuya</span><span class="sel">›</span></div><div class="row ride"><span>Ride mode</span><span class="sel">Every 15 minutes ›</span></div></div>
+ <div class="lookgrp"><div class="h">Look</div><div class="grp"><div class="row"><span>Appearance</span><span class="sel">Night ›</span></div><div class="row"><span>Background</span><span class="sel">None ›</span></div></div></div></div>`;
+// tops are in cqh on the tall iPhone canvas and in cqw on the squarer iPad canvas
+function make(pad){
+ const u=pad?'cqw':'cqh', P=(a,b)=>pad?b:a;
+ const ph=(inner,top,extra='')=>`<div class="ph" style="top:${top}${u};${extra}">${inner}</div>`;
+ return [
+ {bg:'cream',html:cap('StandBy · iPhone · iPad','The next stop is<br>your nightstand.','A Japanese station sign with a live clock.')+ph(sign(stops.shibuya),P(42,58),pad?'width:84cqw':'')},
+ {bg:'deep',html:cap('Left + Right widgets','Two widgets.<br>One sign.','The line map runs straight across the StandBy gap.')+`<div class="ph" style="top:${P(44,58)}${u};padding:3.2cqw;${pad?'width:84cqw':''}"><img class="pair" src="pair.png"></div>`},
+ {bg:'cream',html:cap('45 lines · 1,000+ stations','Every line,<br>every stop.','Yamanote, Chūō, Osaka Loop, Kansai, Hokkaido, Kyushu and more.')+`<div style="position:absolute;left:${pad?22:12}cqw;right:${pad?22:12}cqw;top:${P(41,48)}${u};z-index:2;box-shadow:0 4cqw 8cqw -2cqw rgba(13,34,22,.4);border-radius:5.4cqw">${list}</div>`},
+ {bg:'cream',html:cap('Three ways to look','Washi by day.<br>Forest by night.','Or pure black so only the sign glows.')+ph(sign(stops.shibuya,'washi'),P(36,52),'width:'+P(80,70)+'cqw;')+ph(sign(stops.shibuya),P(60,90),'width:'+P(80,70)+'cqw;')},
+ {bg:'deep',html:cap('Ride mode','Let it ride<br>along the line.','The sign moves to the next station every 5, 15 or 30 minutes.')+(pad?
+   ph(sign(stops.shibuya),50,'width:58cqw;left:36cqw')+ph(sign(stops.harajuku),76,'width:58cqw;left:50cqw')+ph(sign(stops.yoyogi),102,'width:58cqw;left:64cqw'):
+   ph(sign(stops.shibuya),35,'width:66cqw;left:38cqw')+ph(sign(stops.harajuku),53,'width:66cqw;left:50cqw')+ph(sign(stops.yoyogi),71,'width:66cqw;left:62cqw'))}
+ ];
+}
+const sizes=[['iphone',1320,2868],['ipad',2064,2752]];
+const out=document.getElementById('out');
+for(const [d,w,h] of sizes){make(d==='ipad').forEach((s,i)=>{const e=document.createElement('div');e.className='shot '+s.bg+(d==='ipad'?' pad':'');e.id=`${d}-${i+1}`;e.style.width=w+'px';e.style.height=h+'px';e.innerHTML=s.html;out.appendChild(e)})}
+</script></body></html>
