@@ -75,7 +75,7 @@ struct StationQuery: EntityStringQuery {
     var intent
 
     private var selectedLine: Line {
-        if let id = intent?.line?.id, let line = Line.find(id) { return line }
+        if let id = intent?.line.id, let line = Line.find(id) { return line }
         return Line.find("yamanote") ?? Line.all[0]
     }
 
