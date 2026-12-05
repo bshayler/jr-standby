@@ -34,6 +34,10 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+    entitlements:
+      path: ios/Ekimei/App/Ekimei.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.ekimei]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.ekimei
@@ -51,6 +55,10 @@ targets:
         CFBundleDisplayName: Ekimei
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ios/Ekimei/Widget/EkimeiWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.ekimei]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.ekimei.widget

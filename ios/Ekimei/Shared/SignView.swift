@@ -12,7 +12,23 @@ struct SignTheme {
                                  brand: Color(hex: "#80c241"), seal: Color(hex: "#cf3a26"))
     static let dark = SignTheme(paper: Color(hex: "#0d2216"), ink: Color(hex: "#f1efdd"), muted: Color(hex: "#9db59a"),
                                 brand: Color(hex: "#80c241"), seal: Color(hex: "#e4513a"))
+    /// Cream-on-black, for the Black and None backgrounds.
+    static let night = SignTheme(paper: .black, ink: Color(hex: "#f1efdd"), muted: Color(hex: "#9db59a"),
+                                 brand: Color(hex: "#80c241"), seal: Color(hex: "#e4513a"))
+
+    /// Picks the palette. A removed container background (StandBy) counts as dark.
+    static func resolve(appearance: Appearance, backdrop: Backdrop, scheme: ColorScheme, forceDark: Bool = false) -> SignTheme {
+        if backdrop != .panel { return .night }
+        if forceDark { return .dark }
+        switch appearance {
+        case .light: return .light
+        case .dark: return .dark
+        case .system: return scheme == .dark ? .dark : .light
+        }
+    }
 }
+
+enum SignPart { case full, left, right }
 
 /// Seigaiha: rows of overlapping wave scales, drawn as arcs.
 struct Seigaiha: Shape {
@@ -61,6 +77,8 @@ struct SignView: View {
     let index: Int
     let dir: Int
     let theme: SignTheme
+    var backdrop: Backdrop = .panel
+    var part: SignPart = .full
 
     private var current: Station { line.stations[index] }
     private var previous: Station? { line.neighbour(of: index, step: -dir) }
@@ -75,14 +93,22 @@ struct SignView: View {
             let u = wide ? min(w / 100, h / 52) : w / 60
 
             ZStack {
-                theme.paper
-                Seigaiha(scale: u * 5.5)
-                    .stroke(theme.brand.opacity(0.26), lineWidth: u * 0.3)
-                    .frame(height: h * 0.44)
-                    .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
-                    .frame(maxHeight: .infinity, alignment: .bottom)
+                if backdrop == .panel {
+                    theme.paper
+                    Seigaiha(scale: u * 5.5)
+                        .stroke(theme.brand.opacity(0.26), lineWidth: u * 0.3)
+                        .frame(height: h * 0.44)
+                        .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                } else if backdrop == .black {
+                    Color.black
+                }
 
-                if wide {
+                if part == .left {
+                    leftPane(u: w / 60)
+                } else if part == .right {
+                    rightPane(u: w / 60)
+                } else if wide {
                     HStack(spacing: u * 4) {
                         verticalName(u: u)
                             .padding(.trailing, u * 4)
@@ -110,6 +136,55 @@ struct SignView: View {
             }
             .frame(width: w, height: h)
         }
+    }
+
+    // MARK: StandBy halves
+
+    /// Left StandBy widget: seal and line mark on top, the name in vertical kanji, the reading underneath.
+    private func leftPane(u: CGFloat) -> some View {
+        let box = u * 6.4
+        let chars = Array(current.kanji)
+        let size = u * min(16, 34 / CGFloat(max(1, chars.count)))
+        return VStack(spacing: u) {
+            HStack(spacing: u * 1.4) {
+                seal(u: u, box: box)
+                lineMark(u: u, box: box)
+                Spacer(minLength: 0)
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: u * 3) {
+                VStack(spacing: size * 0.04) {
+                    ForEach(Array(chars.enumerated()), id: \.offset) { _, c in
+                        Text(c == "ー" ? "｜" : String(c)).font(mincho(size))
+                    }
+                }
+                .foregroundStyle(theme.ink)
+                .frame(maxHeight: .infinity)
+                Rectangle().fill(theme.brand).frame(width: u * 0.5)
+                VStack(alignment: .leading, spacing: u * 0.8) {
+                    Spacer(minLength: 0)
+                    Text(current.kana).font(mincho(u * 3.6)).foregroundStyle(theme.muted)
+                    Text(current.romaji).font(.system(size: u * 6, weight: .bold)).foregroundStyle(theme.ink)
+                }
+                .lineLimit(2).minimumScaleFactor(0.4)
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(u * 3.5)
+    }
+
+    /// Right StandBy widget: the clock, the line map and the neighbouring stops.
+    private func rightPane(u: CGFloat) -> some View {
+        VStack(spacing: u * 1.5) {
+            Text(Date(), style: .time)
+                .font(.system(size: u * 9, weight: .bold)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .foregroundStyle(theme.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 0)
+            strip(u: u, count: 7, full: false)
+        }
+        .padding(u * 3.5)
     }
 
     // MARK: name
@@ -156,21 +231,29 @@ struct SignView: View {
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(theme.ink)
             Spacer(minLength: 0)
-            VStack(spacing: 0) {
-                Text(line.pre).font(mincho(u * 1.7))
-                Text(current.number).font(mincho(u * 3.3)).monospacedDigit()
-            }
-            .foregroundStyle(Color(hex: "#fff7ea"))
-            .frame(width: box, height: box)
-            .background(RoundedRectangle(cornerRadius: u * 0.9).fill(theme.seal))
-            .rotationEffect(.degrees(-4))
-            Text(line.ch)
-                .font(mincho(u * 3.6))
-                .foregroundStyle(.white)
-                .frame(width: box, height: box)
-                .background(Circle().fill(line.tint))
+            seal(u: u, box: box)
+            lineMark(u: u, box: box)
         }
         .frame(height: box)
+    }
+
+    private func seal(u: CGFloat, box: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Text(line.pre).font(mincho(u * 1.7))
+            Text(current.number).font(mincho(u * 3.3)).monospacedDigit()
+        }
+        .foregroundStyle(Color(hex: "#fff7ea"))
+        .frame(width: box, height: box)
+        .background(RoundedRectangle(cornerRadius: u * 0.9).fill(theme.seal))
+        .rotationEffect(.degrees(-4))
+    }
+
+    private func lineMark(u: CGFloat, box: CGFloat) -> some View {
+        Text(line.ch)
+            .font(mincho(u * 3.6))
+            .foregroundStyle(.white)
+            .frame(width: box, height: box)
+            .background(Circle().fill(line.tint))
     }
 
     // MARK: line map

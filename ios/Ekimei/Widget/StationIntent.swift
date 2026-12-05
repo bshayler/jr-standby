@@ -96,39 +96,6 @@ struct StationQuery: EntityStringQuery {
     }
 }
 
-// MARK: - Options
-
-enum TravelDirection: String, AppEnum {
-    case forward, reverse
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Direction")
-    static let caseDisplayRepresentations: [TravelDirection: DisplayRepresentation] = [
-        .forward: "Towards the end of the list",
-        .reverse: "Towards the start of the list",
-    ]
-}
-
-enum RideMode: String, AppEnum {
-    case off, every5, every15, every30
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Ride mode")
-    static let caseDisplayRepresentations: [RideMode: DisplayRepresentation] = [
-        .off: "Off",
-        .every5: "Next station every 5 minutes",
-        .every15: "Next station every 15 minutes",
-        .every30: "Next station every 30 minutes",
-    ]
-    var minutes: Int {
-        switch self { case .off: 0; case .every5: 5; case .every15: 15; case .every30: 30 }
-    }
-}
-
-enum Appearance: String, AppEnum {
-    case system, light, dark
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Appearance")
-    static let caseDisplayRepresentations: [Appearance: DisplayRepresentation] = [
-        .system: "Match system", .light: "White sign", .dark: "Black sign",
-    ]
-}
-
 // MARK: - Widget configuration
 
 struct StationSignIntent: WidgetConfigurationIntent {
@@ -149,4 +116,7 @@ struct StationSignIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Appearance", default: .system)
     var appearance: Appearance
+
+    @Parameter(title: "Background", default: .panel)
+    var backdrop: Backdrop
 }

@@ -118,3 +118,13 @@ ios/Ekimei/Widget/         widget, timeline provider and configuration intent
 ios/Ekimei/App/            companion app
 project.yml                XcodeGen project spec
 ```
+
+
+## StandBy: Left and Right widgets
+
+Add **Sign – Left** (station name) and **Sign – Right** (clock and line map) side by side in StandBy and they read as one sign.
+Both take their settings from the app (line, station, direction, ride mode, appearance), so you change them in one place.
+**Background** can be *Sign colours*, *Black* or *None*. iOS may strip widget backgrounds in StandBy itself.
+
+Setup: the app and the widget share settings through an App Group. Change `group.com.example.ekimei` in
+`SharedSettings.swift` and `project.yml` to your own, and enable the App Groups capability for both targets.

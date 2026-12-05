@@ -3,7 +3,11 @@ import WidgetKit
 
 @main
 struct EkimeiWidgetBundle: WidgetBundle {
-    var body: some Widget { EkimeiWidget() }
+    var body: some Widget {
+        EkimeiLeftWidget()
+        EkimeiRightWidget()
+        EkimeiWidget()
+    }
 }
 
 // MARK: - Timeline
@@ -14,15 +18,41 @@ struct SignEntry: TimelineEntry {
     let index: Int
     let dir: Int            // +1 or -1: which way "next" lies in the station list
     let appearance: Appearance
+    let backdrop: Backdrop
 }
 
-struct Provider: AppIntentTimelineProvider {
-    private static var fallbackLine: Line { Line.find("yamanote") ?? Line.all[0] }
+enum SignTimeline {
+    static var fallbackLine: Line { Line.find("yamanote") ?? Line.all[0] }
 
+    static func placeholder() -> SignEntry {
+        let l = fallbackLine
+        return SignEntry(date: .now, line: l, index: l.start, dir: -1, appearance: .system, backdrop: .panel)
+    }
+
+    /// One entry, or in ride mode the next 12 hours of stations. Entries are free; only reloads count against the budget.
+    static func make(line: Line, index: Int, dir: Int, ride: RideMode,
+                     appearance: Appearance, backdrop: Backdrop) -> Timeline<SignEntry> {
+        let minutes = ride.minutes
+        guard minutes > 0 else {
+            let e = SignEntry(date: .now, line: line, index: index, dir: dir, appearance: appearance, backdrop: backdrop)
+            return Timeline(entries: [e], policy: .never)
+        }
+        let now = Date()
+        let entries = (0..<(12 * 60 / minutes)).map { step -> SignEntry in
+            let pos = line.advance(from: index, dir: dir, steps: step)
+            return SignEntry(date: now.addingTimeInterval(Double(step * minutes * 60)),
+                             line: line, index: pos.index, dir: pos.dir, appearance: appearance, backdrop: backdrop)
+        }
+        return Timeline(entries: entries, policy: .atEnd)
+    }
+}
+
+// MARK: Configurable widget provider
+
+struct Provider: AppIntentTimelineProvider {
     /// Resolves the configured line and station, or Shibuya when nothing has been picked yet.
-    /// If the line was changed after a station was picked, the line's default station is used.
     private func base(_ cfg: StationSignIntent) -> (line: Line, index: Int, dir: Int) {
-        var line = Self.fallbackLine
+        var line = SignTimeline.fallbackLine
         if let id = cfg.line?.id, let l = Line.find(id) { line = l }
         var index = line.start
         if let id = cfg.station?.id {
@@ -30,36 +60,38 @@ struct Provider: AppIntentTimelineProvider {
             if parts.count == 2, parts[0] == Substring(line.id), let i = Int(parts[1]),
                line.stations.indices.contains(i) { index = i }
         }
-        // The Yamanote Line list runs clockwise; the reference sign (Shibuya, next Harajuku) travels the other way.
         let natural = line.loop ? -1 : 1
         return (line, index, cfg.direction == .forward ? natural : -natural)
     }
 
-    func placeholder(in context: Context) -> SignEntry {
-        let l = Self.fallbackLine
-        return SignEntry(date: .now, line: l, index: l.start, dir: -1, appearance: .system)
-    }
+    func placeholder(in context: Context) -> SignEntry { SignTimeline.placeholder() }
 
     func snapshot(for cfg: StationSignIntent, in context: Context) async -> SignEntry {
         let b = base(cfg)
-        return SignEntry(date: .now, line: b.line, index: b.index, dir: b.dir, appearance: cfg.appearance)
+        return SignEntry(date: .now, line: b.line, index: b.index, dir: b.dir, appearance: cfg.appearance, backdrop: cfg.backdrop)
     }
 
     func timeline(for cfg: StationSignIntent, in context: Context) async -> Timeline<SignEntry> {
         let b = base(cfg)
-        let minutes = cfg.ride.minutes
-        guard minutes > 0 else {
-            let e = SignEntry(date: .now, line: b.line, index: b.index, dir: b.dir, appearance: cfg.appearance)
-            return Timeline(entries: [e], policy: .never)
-        }
-        // Ride mode: pre-compute the next 12 hours of stations. Entries are free; only reloads count against the budget.
-        let count = 12 * 60 / minutes
-        let entries = (0..<count).map { step -> SignEntry in
-            let pos = b.line.advance(from: b.index, dir: b.dir, steps: step)
-            return SignEntry(date: Date().addingTimeInterval(Double(step * minutes * 60)),
-                             line: b.line, index: pos.index, dir: pos.dir, appearance: cfg.appearance)
-        }
-        return Timeline(entries: entries, policy: .atEnd)
+        return SignTimeline.make(line: b.line, index: b.index, dir: b.dir, ride: cfg.ride,
+                                 appearance: cfg.appearance, backdrop: cfg.backdrop)
+    }
+}
+
+// MARK: Left / Right provider (reads the settings saved by the app)
+
+struct SharedProvider: TimelineProvider {
+    private func entry() -> SignEntry {
+        let s = SignSettings.load()
+        return SignEntry(date: .now, line: s.line, index: s.safeIndex, dir: s.dir, appearance: s.appearance, backdrop: s.backdrop)
+    }
+
+    func placeholder(in context: Context) -> SignEntry { SignTimeline.placeholder() }
+    func getSnapshot(in context: Context, completion: @escaping (SignEntry) -> Void) { completion(entry()) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<SignEntry>) -> Void) {
+        let s = SignSettings.load()
+        completion(SignTimeline.make(line: s.line, index: s.safeIndex, dir: s.dir, ride: s.ride,
+                                     appearance: s.appearance, backdrop: s.backdrop))
     }
 }
 
@@ -67,28 +99,33 @@ struct Provider: AppIntentTimelineProvider {
 
 struct EkimeiEntryView: View {
     let entry: SignEntry
+    var part: SignPart = .full
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.showsWidgetContainerBackground) private var showsBackground
 
     private var theme: SignTheme {
-        switch entry.appearance {
-        case .light: return .light
-        case .dark: return .dark
-        case .system:
-            // StandBy removes the container background and shows widgets on black.
-            return (scheme == .dark || !showsBackground) ? .dark : .light
+        // StandBy removes the container background and shows widgets on black.
+        SignTheme.resolve(appearance: entry.appearance, backdrop: entry.backdrop,
+                          scheme: scheme, forceDark: !showsBackground)
+    }
+
+    private var fill: Color {
+        switch entry.backdrop {
+        case .panel: return theme.paper
+        case .black: return .black
+        case .clear: return .clear
         }
     }
 
     var body: some View {
-        let line = entry.line
-        SignView(line: line, index: entry.index, dir: entry.dir, theme: theme)
-            .containerBackground(for: .widget) { theme.paper }
+        SignView(line: entry.line, index: entry.index, dir: entry.dir, theme: theme,
+                 backdrop: entry.backdrop, part: part)
+            .containerBackground(for: .widget) { fill }
     }
 }
 
-// MARK: - Widget
+// MARK: - Widgets
 
 struct EkimeiWidget: Widget {
     let kind = "EkimeiWidget"
@@ -97,9 +134,37 @@ struct EkimeiWidget: Widget {
         AppIntentConfiguration(kind: kind, intent: StationSignIntent.self, provider: Provider()) { entry in
             EkimeiEntryView(entry: entry)
         }
-        .configurationDisplayName("JR Station Sign")
+        .configurationDisplayName("Station Sign")
         .description("A Japanese station name sign with a live clock.")
         .supportedFamilies([.systemSmall, .systemMedium])
+        .contentMarginsDisabled()
+    }
+}
+
+struct EkimeiLeftWidget: Widget {
+    let kind = "EkimeiLeftWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: SharedProvider()) { entry in
+            EkimeiEntryView(entry: entry, part: .left)
+        }
+        .configurationDisplayName("Sign – Left")
+        .description("The station name. Pair with Sign – Right in StandBy. Set it up in the Ekimei app.")
+        .supportedFamilies([.systemSmall])
+        .contentMarginsDisabled()
+    }
+}
+
+struct EkimeiRightWidget: Widget {
+    let kind = "EkimeiRightWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: SharedProvider()) { entry in
+            EkimeiEntryView(entry: entry, part: .right)
+        }
+        .configurationDisplayName("Sign – Right")
+        .description("The clock and line map. Pair with Sign – Left in StandBy. Set it up in the Ekimei app.")
+        .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
     }
 }

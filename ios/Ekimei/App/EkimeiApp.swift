@@ -8,53 +8,67 @@ struct EkimeiApp: App {
 }
 
 struct ContentView: View {
-    @AppStorage("lineID") private var lineID = "yamanote"
-    @AppStorage("stationIndex") private var index = 19
-    @AppStorage("reversed") private var reversed = false
-    @AppStorage("dark") private var dark = true
+    @State private var s = SignSettings.load()
     @State private var fullScreen = false
+    @Environment(\.colorScheme) private var scheme
 
-    private var line: Line { Line.find(lineID) ?? Line.all[0] }
-    private var safeIndex: Int { min(max(index, 0), line.stations.count - 1) }
-    private var dir: Int { (line.loop ? -1 : 1) * (reversed ? -1 : 1) }
-    private var theme: SignTheme { dark ? .dark : .light }
+    private var theme: SignTheme { SignTheme.resolve(appearance: s.appearance, backdrop: s.backdrop, scheme: scheme) }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Line") {
-                    Picker("Line", selection: $lineID) {
+                    Picker("Line", selection: $s.lineID) {
                         ForEach(Line.companies, id: \.self) { company in
                             Section(company) {
                                 ForEach(Line.all.filter { $0.company == company }) { Text($0.name).tag($0.id) }
                             }
                         }
                     }
-                    .onChange(of: lineID) { _, _ in index = line.start }
-                    Picker("Station", selection: $index) {
-                        ForEach(line.stations.indices, id: \.self) { i in
-                            let s = line.stations[i]
-                            Text("\(line.pre)\(s.number)  \(s.kanji)  \(s.romaji)").tag(i)
+                    .onChange(of: s.lineID) { _, _ in s.index = s.line.start }
+                    Picker("Station", selection: $s.index) {
+                        ForEach(s.line.stations.indices, id: \.self) { i in
+                            let st = s.line.stations[i]
+                            Text("\(s.line.pre)\(st.number)  \(st.kanji)  \(st.romaji)").tag(i)
                         }
                     }
-                    Toggle("Reverse direction", isOn: $reversed)
-                    Toggle("Night colours", isOn: $dark)
+                    Toggle("Reverse direction", isOn: $s.reversed)
+                    Picker("Ride mode", selection: $s.ride) {
+                        ForEach(RideMode.allCases) { Text($0.label).tag($0) }
+                    }
                 }
-                Section("Preview") {
-                    sign.aspectRatio(2.1, contentMode: .fit)
+                Section("Look") {
+                    Picker("Appearance", selection: $s.appearance) {
+                        ForEach(Appearance.allCases) { Text($0.label).tag($0) }
+                    }
+                    Picker("Background", selection: $s.backdrop) {
+                        ForEach(Backdrop.allCases) { Text($0.label).tag($0) }
+                    }
+                }
+                Section("StandBy preview") {
+                    HStack(spacing: 12) {
+                        pane(.left)
+                        pane(.right)
+                    }
+                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+                    .listRowBackground(Color.black)
+                    NavigationLink("StandBy setup guide") { StandByGuide() }
+                }
+                Section("Full sign") {
+                    sign(.full).aspectRatio(2.1, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .listRowInsets(EdgeInsets())
-                }
-                Section {
                     Button("Show full screen") { fullScreen = true }
                 } footer: {
-                    Text("Full screen keeps the display awake. Turn the device to landscape and put it on a charger. For StandBy, add the Ekimei widget from the widget gallery.")
+                    Text("Full screen keeps the display awake. Turn the device to landscape and put it on a charger.")
                 }
             }
             .navigationTitle("Ekimei 駅名")
+            .onChange(of: s) { _, new in new.save() }
         }
         .fullScreenCover(isPresented: $fullScreen) {
-            sign
+            sign(.full)
+                .background(s.backdrop == .clear ? Color.black : Color.clear)
                 .ignoresSafeArea()
                 .persistentSystemOverlays(.hidden)
                 .statusBarHidden()
@@ -64,7 +78,37 @@ struct ContentView: View {
         }
     }
 
-    private var sign: some View {
-        SignView(line: line, index: safeIndex, dir: dir, theme: theme)
+    private func sign(_ part: SignPart) -> some View {
+        SignView(line: s.line, index: s.safeIndex, dir: s.dir, theme: theme, backdrop: s.backdrop, part: part)
+    }
+
+    private func pane(_ part: SignPart) -> some View {
+        sign(part)
+            .aspectRatio(1, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 22))
+            .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(s.backdrop == .panel ? 0 : 0.15)))
+    }
+}
+
+struct StandByGuide: View {
+    private let steps = [
+        "Settings › StandBy: turn StandBy on.",
+        "Charge the iPhone and lay it on its side (landscape). StandBy starts on its own.",
+        "Touch and hold the widget area, then tap + (or Customize).",
+        "Pick Ekimei, then add “Sign – Left” on the left and “Sign – Right” on the right.",
+        "Change line, station or background in this app. The widgets update right away.",
+    ]
+
+    var body: some View {
+        List {
+            ForEach(Array(steps.enumerated()), id: \.offset) { i, text in
+                Label(text, systemImage: "\(i + 1).circle.fill")
+            }
+            Section {
+                Text("iOS may remove widget backgrounds in StandBy by itself, and the Night Mode (red) option tints everything. Setting Background to Black or None makes the two halves read as one sign either way.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("StandBy guide")
     }
 }
