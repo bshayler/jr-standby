@@ -1,12 +1,12 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../site/style.css">
 <style>
 body{margin:0;background:#111}
-.pano{position:relative;overflow:hidden;background:#f6efdc;color:#1f2a1c;font-family:-apple-system,"Hiragino Sans",IPAGothic,sans-serif}
+.pano{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#17402a 0%,#0d2216 55%,#0a1b11 100%);color:#f1efdd;font-family:-apple-system,"Hiragino Sans",IPAGothic,sans-serif}
 .abs{position:absolute}
-.cap small{display:block;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#2f6b2f}
+.cap small{display:block;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#80c241}
 .cap h2{font-family:"Hiragino Mincho ProN","Noto Serif JP",Georgia,serif;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.06}
 .cap p{margin:0;opacity:.7;line-height:1.35}
-.dev{position:absolute;background:#000;box-shadow:0 0 0 3px #2b2b2b,0 60px 90px -30px rgba(13,34,22,.55)}
+.dev{position:absolute;background:#000;box-shadow:0 0 0 3px #2d4a35,0 0 0 5px rgba(128,194,65,.22),0 60px 110px -20px rgba(0,0,0,.7)}
 .dev img{display:block;width:100%;height:auto}
 .washi.screen{background:#f6efdc;color:#1f2a1c}
 </style></head><body><div id="out"></div>
@@ -28,7 +28,7 @@ function build(id,pw,ph){
  let h='';
  // seigaiha wave band across the whole strip
  const s=pw*0.09;
- h+=`<div class="abs" style="left:0;right:0;bottom:0;height:${ph*0.3}px;opacity:.45;background:radial-gradient(circle at 50% 100%,transparent 58%,#80c241 59%,#80c241 61%,transparent 62%) 0 0/${s}px ${s/2}px,radial-gradient(circle at 50% 100%,transparent 38%,#80c241 39%,#80c241 41%,transparent 42%) 0 0/${s}px ${s/2}px;-webkit-mask:linear-gradient(transparent,#000)"></div>`;
+ h+=`<div class="abs" style="left:0;right:0;bottom:0;height:${ph*0.4}px;opacity:.75;background:radial-gradient(circle at 50% 100%,transparent 58%,#4a9a3c 59%,#4a9a3c 61%,transparent 62%) 0 0/${s}px ${s/2}px,radial-gradient(circle at 50% 100%,transparent 38%,#4a9a3c 39%,#4a9a3c 41%,transparent 42%) 0 0/${s}px ${s/2}px;-webkit-mask:linear-gradient(transparent,#000)"></div>`;
  const cap=(i,a,b,c)=>`<div class="abs cap" style="left:${i*pw+pw*0.075}px;top:${ph*0.065}px;width:${pw*0.85}px"><small style="font-size:${pw*0.026}px;margin-bottom:${pw*0.02}px">${a}</small><h2 style="font-size:${pw*0.096}px">${b}</h2>${c?`<p style="font-size:${pw*0.037}px;margin-top:${pw*0.024}px">${c}</p>`:''}</div>`;
  const dev=(cx,top,w,inner,r=0.06)=>`<div class="dev" style="left:${cx-w/2}px;top:${top}px;width:${w}px;border-radius:${w*r}px;padding:${w*0.022}px">${inner}</div>`;
  const img=(f,rad)=>`<img src="real/${f}.png" style="border-radius:${rad}px">`;
@@ -54,8 +54,8 @@ function build(id,pw,ph){
  h+=`<div class="abs" style="left:0;top:${by-th/2}px;width:${W-pw*0.05}px;height:${th}px;background:#80c241;border-radius:${th}px"></div>`;
  h+=`<div class="abs" style="left:${W-pw*0.07}px;top:${by-pw*0.03}px;border-left:${pw*0.055}px solid #80c241;border-top:${pw*0.03}px solid transparent;border-bottom:${pw*0.03}px solid transparent"></div>`;
  names.forEach((n,i)=>{const cx=(i+.5)*pw,r=pw*0.02;
-  h+=`<div class="abs" style="left:${cx-r}px;top:${by-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:${i===0?'#f6efdc':'#f6efdc'};border:${pw*0.007}px solid #80c241;box-sizing:border-box"></div>`;
-  h+=`<div class="abs" style="left:${cx-pw*0.3}px;width:${pw*0.6}px;top:${by+pw*0.045}px;text-align:center"><div style="font-family:'Hiragino Mincho ProN','Noto Serif JP',serif;font-size:${pw*0.04}px">${n[0]}</div><div style="font-size:${pw*0.026}px;opacity:.65">${n[1]}</div></div>`});
+  h+=`<div class="abs" style="left:${cx-r}px;top:${by-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#0d2216;border:${pw*0.007}px solid #80c241;box-sizing:border-box"></div>`;
+  h+=`<div class="abs" style="left:${cx-pw*0.3}px;width:${pw*0.6}px;top:${by+pw*0.045}px;text-align:center"><div style="font-family:'Hiragino Mincho ProN','Noto Serif JP',serif;font-size:${pw*0.04}px">${n[0]}</div><div style="font-size:${pw*0.026}px;opacity:.65;color:#9db59a">${n[1]}</div></div>`});
  e.innerHTML=h;document.getElementById('out').appendChild(e);
 }
 build('iphone',1320,2868);build('ipad',2064,2752);
