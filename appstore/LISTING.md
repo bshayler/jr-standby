@@ -63,10 +63,10 @@ The app works offline. Station data comes from English Wikipedia (CC BY-SA 4.0);
 ## Screenshots (appstore/screenshots)
 | Display | Size | Files |
 |---|---|---|
-| iPhone 6.9" | 1320 × 2868 | iphone-1.png … iphone-5.png |
-| iPad 13" | 2064 × 2752 | ipad-1.png … ipad-5.png |
+| iPhone 6.9" | 1320 × 2868 | iphone-1.png … iphone-6.png |
+| iPad 13" | 2064 × 2752 | ipad-1.png … ipad-6.png |
 
-These are marketing frames drawn from the app's design. Apple expects screenshots to show the app in use. Before submitting, replace shot 3 (the settings list) with a real simulator screenshot, and drop a real StandBy photo into the device frames if you can. Regenerate frames from `appstore/shots.html`.
+The six panels are cut from one continuous panorama (`appstore/panorama.html`), so the landscape phones and the green line map run across neighbouring screenshots. Upload them in order 1 to 6. The StandBy and settings images inside are real captures from the app (`appstore/real/`); the ride-mode panel is drawn from the app's design, so swap in a capture if you want. Regenerate by loading `panorama.html` from the repo root over a local web server and slicing the output into panels.
 
 ## Submission checklist
 1. Join the Apple Developer Program ($99/year). Done if you can already upload builds.
