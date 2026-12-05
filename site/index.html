@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ekimei 駅名 – Station sign & clock for StandBy</title>
+<meta name="description" content="Turn your iPhone's StandBy screen or iPad into a Japanese station name sign with a live clock. 45 lines, over 1,000 stations. One-time $0.99.">
+<meta property="og:title" content="Ekimei 駅名"><meta property="og:description" content="A Japanese station sign for your StandBy screen.">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hero">
+<div class="wrap">
+ <nav>
+  <a class="brand" href="#"><img src="icon.png" alt=""> Ekimei <small class="serif">駅名</small></a>
+  <a class="btn ghost" href="#get">Get the app</a>
+ </nav>
+ <div class="hero-grid">
+  <div>
+   <span class="eyebrow">StandBy · iPhone · iPad</span>
+   <h1 class="serif">The next stop is&nbsp;<br>your nightstand.</h1>
+   <p class="lede">Ekimei turns your charging iPhone into a Japanese station name sign with a live clock. Pick a line and a station. Let it ride along the line while you work.</p>
+   <div class="cta"><a class="btn" id="cta" href="#get">Download on the App Store</a><a class="btn ghost" href="../web/">Try it in your browser</a></div>
+   <p class="note">Needs iOS 17 or later. One-time $0.99, no subscription, no ads.</p>
+  </div>
+  <div class="phone" aria-label="Ekimei on a StandBy screen">
+   <div class="screen">
+    <span class="seal">JY<b>20</b></span><span class="mark serif">山</span>
+    <div class="vname serif"><span>渋</span><span>谷</span></div>
+    <div class="rvline"></div>
+    <div class="reading"><small class="serif">しぶや</small><b>Shibuya</b></div>
+    <div class="clock" id="clock">9:41<small>PM</small></div>
+    <div class="date" id="date">Tue, Dec 5</div>
+    <div class="next">次は<b>原宿</b>Harajuku</div>
+    <div class="band"><i></i><s></s>
+     <em style="left:6%"></em><em style="left:17%"></em><em style="left:28%"></em><em class="now" style="left:40%"></em><em style="left:58%"></em><em style="left:69%"></em><em style="left:80%"></em><em style="left:91%"></em></div>
+    <div class="band-labels"><span>恵比寿</span><span>原宿</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+</header>
+
+<section><div class="wrap">
+ <div class="head"><h2 class="serif">Two widgets.<br>One sign.</h2><p>Add Sign – Left and Sign – Right side by side in StandBy. Set Background to None and the line map runs straight across the gap.</p></div>
+ <div class="cards">
+  <div class="card"><div class="ico">駅</div><h3>Real station names</h3><p>Kanji, hiragana and romaji for each stop, with the station number in a red seal and the line mark beside it.</p></div>
+  <div class="card"><div class="ico">線</div><h3>45 lines, 1,000+ stations</h3><p>Yamanote, Chūō, Keihin-Tōhoku, Osaka Loop, Kansai, Hokkaido, Shikoku, Kyushu and more.</p></div>
+  <div class="card"><div class="ico">乗</div><h3>Ride mode</h3><p>The sign moves to the next station every 5, 15 or 30 minutes, like a slow train that never reaches the depot.</p></div>
+ </div>
+</div></section>
+
+<section class="band-bg"><div class="wrap">
+ <div class="head"><h2 class="serif">Three ways to look</h2><p>Washi cream by day, forest green at night, or pure black so only the sign glows.</p></div>
+ <div class="looks">
+  <div class="look w"><span class="v">渋谷</span><small>Washi · Sign colours</small></div>
+  <div class="look n"><span class="v">渋谷</span><small>Night · Sign colours</small></div>
+  <div class="look k"><span class="v">渋谷</span><small>Black or None · for StandBy</small></div>
+ </div>
+</div></section>
+
+<section><div class="wrap">
+ <div class="head"><h2 class="serif">Set it up in a minute</h2><p>Everything is changed in the app. The widgets update straight away.</p></div>
+ <ol class="steps">
+  <li><b>Open Ekimei</b><span>Pick a line, a station and a direction.</span></li>
+  <li><b>Turn on StandBy</b><span>Settings › StandBy. Charge your iPhone on its side.</span></li>
+  <li><b>Add the widgets</b><span>Touch and hold the widget screen, tap +, choose Ekimei.</span></li>
+  <li><b>Set Background to None</b><span>For the seamless look. Adjust the gap slider if needed.</span></li>
+ </ol>
+</div></section>
+
+<section class="band-bg"><div class="wrap">
+ <div class="head"><h2 class="serif">Every line, every stop</h2><p>Station numbers and readings come from public data and are checked line by line.</p></div>
+ <div class="filters" id="filters"></div>
+ <div class="chips" id="chips"></div>
+</div></section>
+
+<section id="get"><div class="wrap price">
+ <span class="eyebrow">One purchase</span>
+ <div class="tag">$0.99</div>
+ <p>Buy once, use on iPhone and iPad. No subscription, no account, no ads, and nothing leaves your device.</p>
+ <a class="btn" id="cta2" href="#">Download on the App Store</a>
+</div></section>
+
+<section class="band-bg"><div class="wrap" style="max-width:780px">
+ <h2 class="serif" style="margin-bottom:20px">Questions</h2>
+ <details><summary>Does it need an internet connection?</summary><p>No. All lines and stations are inside the app.</p></details>
+ <details><summary>Why is there a gap between the two widgets?</summary><p>iOS puts a gap between StandBy slots. Ekimei draws the sign as one wide picture and skips the gap, so shapes line up across it. Use Background: None or Black for the best result.</p></details>
+ <details><summary>Can I use it on iPad?</summary><p>Yes. Use the full-screen sign in the app. It keeps the display awake while you charge.</p></details>
+ <details><summary>Is it affiliated with a railway company?</summary><p>No. Ekimei is an independent app. It is not affiliated with or endorsed by any railway operator. Line and station names are used only to identify places.</p></details>
+ <details><summary>My line or station is wrong or missing.</summary><p>Tell us on the <a href="support.html">support page</a> and we will fix it.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+ <div><p><b>Ekimei 駅名</b> · <a href="support.html">Support</a> · <a href="privacy.html">Privacy</a></p>
+ <p>Station data from English Wikipedia, licensed CC BY-SA 4.0. Independent app, not affiliated with any railway company. All names belong to their owners.</p></div>
+ <div>© 2026 Ekimei</div>
+</div></footer>
+<script src="site.js"></script>
+<script>/* Put your App Store link here */var APP_STORE_URL="";if(APP_STORE_URL){["cta","cta2"].forEach(function(i){document.getElementById(i).href=APP_STORE_URL})}</script>
+</body></html>
