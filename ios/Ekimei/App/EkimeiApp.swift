@@ -54,11 +54,13 @@ struct ContentView: View {
                     .listRowBackground(Color.black)
                     NavigationLink("StandBy setup guide") { StandByGuide() }
                 }
-                Section("Full sign") {
+                Section {
                     sign(.full).aspectRatio(2.1, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .listRowInsets(EdgeInsets())
                     Button("Show full screen") { fullScreen = true }
+                } header: {
+                    Text("Full sign")
                 } footer: {
                     Text("Full screen keeps the display awake. Turn the device to landscape and put it on a charger.")
                 }
