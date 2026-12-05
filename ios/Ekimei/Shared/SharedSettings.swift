@@ -67,6 +67,8 @@ struct SignSettings: Codable, Equatable {
     var appearance: Appearance = .system
     var backdrop: Backdrop = .panel
     var ride: RideMode = .off
+    /// Width of the gap between the Left and Right widgets, in sign units (6 is about right on iPhone).
+    var seam: Double = 6
 
     static let groupID = "group.com.example.ekimei"
     private static let key = "signSettings"

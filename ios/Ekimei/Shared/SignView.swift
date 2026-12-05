@@ -79,6 +79,8 @@ struct SignView: View {
     let theme: SignTheme
     var backdrop: Backdrop = .panel
     var part: SignPart = .full
+    /// Gap between the two StandBy widgets, in sign units (a widget is 60 units wide).
+    var seam: CGFloat = 6
 
     private var current: Station { line.stations[index] }
     private var previous: Station? { line.neighbour(of: index, step: -dir) }
@@ -93,7 +95,9 @@ struct SignView: View {
             let u = wide ? min(w / 100, h / 52) : w / 60
 
             ZStack {
-                if backdrop == .panel {
+                if part != .full {
+                    seamless(w: w, h: h)
+                } else if backdrop == .panel {
                     theme.paper
                     Seigaiha(scale: u * 5.5)
                         .stroke(theme.brand.opacity(0.26), lineWidth: u * 0.3)
@@ -104,10 +108,8 @@ struct SignView: View {
                     Color.black
                 }
 
-                if part == .left {
-                    leftPane(u: w / 60)
-                } else if part == .right {
-                    rightPane(u: w / 60)
+                if part != .full {
+                    EmptyView()
                 } else if wide {
                     HStack(spacing: u * 4) {
                         verticalName(u: u)
@@ -140,18 +142,51 @@ struct SignView: View {
 
     // MARK: StandBy halves
 
-    /// Left StandBy widget: seal and line mark on top, the name in vertical kanji, the reading underneath.
-    private func leftPane(u: CGFloat) -> some View {
+    /// One wide sign drawn once, then cropped: the left widget shows its left end and the right widget its right end.
+    /// The strip between them (the gap iOS leaves between widgets) is simply skipped, so with a Black or None
+    /// background the two read as one picture. Nothing important is placed on the seam.
+    private func seamless(w: CGFloat, h: CGFloat) -> some View {
+        let u = w / 60
+        let gap = u * seam
+        let W = 2 * w + gap
+        let pad = u * 3.5
+        let bandH = u * 15
+        return ZStack(alignment: .topLeading) {
+            if backdrop == .panel {
+                theme.paper
+                Seigaiha(scale: u * 5.5)
+                    .stroke(theme.brand.opacity(0.26), lineWidth: u * 0.3)
+                    .frame(width: W, height: h * 0.44)
+                    .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
+                    .frame(width: W, height: h, alignment: .bottom)
+            } else if backdrop == .black {
+                Color.black
+            }
+            leftSide(u: u, w: w, h: h, pad: pad, bandH: bandH)
+                .frame(width: w, height: h)
+            rightSide(u: u, w: w, h: h, pad: pad, bandH: bandH)
+                .frame(width: w, height: h)
+                .offset(x: w + gap)
+            band(u: u, w: w, gap: gap, pad: pad)
+                .frame(width: W, height: bandH, alignment: .top)
+                .offset(y: h - pad - bandH)
+        }
+        .frame(width: W, height: h, alignment: .topLeading)
+        .offset(x: part == .left ? 0 : -(w + gap))
+        .frame(width: w, height: h, alignment: .topLeading)
+        .clipped()
+    }
+
+    private func leftSide(u: CGFloat, w: CGFloat, h: CGFloat, pad: CGFloat, bandH: CGFloat) -> some View {
         let box = u * 6.4
         let chars = Array(current.kanji)
-        let size = u * min(16, 34 / CGFloat(max(1, chars.count)))
-        return VStack(spacing: u) {
+        let size = u * min(12.5, 26 / CGFloat(max(1, chars.count)))
+        return VStack(spacing: 0) {
             HStack(spacing: u * 1.4) {
                 seal(u: u, box: box)
                 lineMark(u: u, box: box)
                 Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
             HStack(spacing: u * 3) {
                 VStack(spacing: size * 0.04) {
                     ForEach(Array(chars.enumerated()), id: \.offset) { _, c in
@@ -160,31 +195,83 @@ struct SignView: View {
                 }
                 .foregroundStyle(theme.ink)
                 .frame(maxHeight: .infinity)
-                Rectangle().fill(theme.brand).frame(width: u * 0.5)
+                Rectangle().fill(theme.brand).frame(width: u * 0.5).padding(.vertical, u * 2)
                 VStack(alignment: .leading, spacing: u * 0.8) {
                     Spacer(minLength: 0)
                     Text(current.kana).font(mincho(u * 3.6)).foregroundStyle(theme.muted)
                     Text(current.romaji).font(.system(size: u * 6, weight: .bold)).foregroundStyle(theme.ink)
                 }
-                .lineLimit(2).minimumScaleFactor(0.4)
+                .lineLimit(1).minimumScaleFactor(0.4)
                 Spacer(minLength: 0)
             }
+            .padding(.top, u * 1.5)
+            .padding(.bottom, u * 1.5)
         }
-        .padding(u * 3.5)
+        .padding(.horizontal, pad).padding(.top, pad)
+        .padding(.bottom, pad + bandH)
     }
 
-    /// Right StandBy widget: the clock, the line map and the neighbouring stops.
-    private func rightPane(u: CGFloat) -> some View {
-        VStack(spacing: u * 1.5) {
+    private func rightSide(u: CGFloat, w: CGFloat, h: CGFloat, pad: CGFloat, bandH: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: u * 1.5) {
             Text(Date(), style: .time)
-                .font(.system(size: u * 9, weight: .bold)).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.5)
+                .font(.system(size: u * 12, weight: .bold)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.4)
                 .foregroundStyle(theme.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(Date(), style: .date)
+                .font(.system(size: u * 4, weight: .medium))
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .foregroundStyle(theme.muted)
             Spacer(minLength: 0)
-            strip(u: u, count: 7, full: false)
+            if let n = next {
+                HStack(alignment: .firstTextBaseline, spacing: u * 1.5) {
+                    Text("次は").font(mincho(u * 3.4)).foregroundStyle(theme.brand)
+                    Text(n.kanji).font(mincho(u * 6.5)).foregroundStyle(theme.ink)
+                }
+                .lineLimit(1).minimumScaleFactor(0.4)
+                Text(n.romaji).font(.system(size: u * 3.4, weight: .medium)).foregroundStyle(theme.muted)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+            }
         }
-        .padding(u * 3.5)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, pad).padding(.top, pad)
+        .padding(.bottom, pad + bandH)
+    }
+
+    /// The green line map, one capsule running through both widgets. Dots are placed in two groups so none lands in the gap.
+    private func band(u: CGFloat, w: CGFloat, gap: CGFloat, pad: CGFloat) -> some View {
+        let W = 2 * w + gap
+        let win = line.mapWindow(index: index, dir: dir, count: 11)
+        let n = win.indices.count
+        let nl = n / 2
+        let nr = n - nl
+        let arrow = win.hasNext ? u * 3 : 0
+        let leftA = pad + u, leftB = w - pad - u
+        let rightA = w + gap + pad + u, rightB = W - pad - arrow - u
+        func x(_ i: Int) -> CGFloat {
+            if i < nl { return nl <= 1 ? (leftA + leftB) / 2 : leftA + CGFloat(i) * (leftB - leftA) / CGFloat(nl - 1) }
+            let j = i - nl
+            return nr <= 1 ? (rightA + rightB) / 2 : rightA + CGFloat(j) * (rightB - rightA) / CGFloat(nr - 1)
+        }
+        return ZStack(alignment: .topLeading) {
+            Capsule().fill(line.tint)
+                .frame(width: W - 2 * pad - arrow, height: u * 1.2)
+                .position(x: pad + (W - 2 * pad - arrow) / 2, y: u * 3)
+            if win.hasNext {
+                Triangle().fill(line.tint).frame(width: u * 3.2, height: u * 4.2)
+                    .position(x: W - pad - u * 1.4, y: u * 3)
+            }
+            ForEach(win.indices.indices, id: \.self) { i in
+                dot(i: i, cur: win.current, u: u).position(x: x(i), y: u * 3)
+            }
+            HStack(alignment: .top) {
+                neighbour(previous, tag: "前", u: u, full: false, trailing: false)
+                Spacer(minLength: 0)
+                neighbour(next, tag: "次", u: u, full: false, trailing: true)
+            }
+            .padding(.horizontal, pad)
+            .frame(width: W)
+            .offset(y: u * 7)
+        }
     }
 
     // MARK: name

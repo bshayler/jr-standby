@@ -46,12 +46,20 @@ struct ContentView: View {
                     }
                 }
                 Section("StandBy preview") {
-                    HStack(spacing: 12) {
-                        pane(.left)
-                        pane(.right)
+                    GeometryReader { geo in
+                        let side = (geo.size.width - geo.size.width * 0.0) / (2 + CGFloat(s.seam) / 60)
+                        HStack(spacing: side * CGFloat(s.seam) / 60) {
+                            pane(.left).frame(width: side, height: side)
+                            pane(.right).frame(width: side, height: side)
+                        }
                     }
+                    .aspectRatio(2.1, contentMode: .fit)
                     .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
                     .listRowBackground(Color.black)
+                    VStack(alignment: .leading) {
+                        Text("Gap between widgets").font(.footnote).foregroundStyle(.secondary)
+                        Slider(value: $s.seam, in: 0...16, step: 0.5)
+                    }
                     NavigationLink("StandBy setup guide") { StandByGuide() }
                 }
                 Section {
@@ -81,12 +89,11 @@ struct ContentView: View {
     }
 
     private func sign(_ part: SignPart) -> some View {
-        SignView(line: s.line, index: s.safeIndex, dir: s.dir, theme: theme, backdrop: s.backdrop, part: part)
+        SignView(line: s.line, index: s.safeIndex, dir: s.dir, theme: theme, backdrop: s.backdrop, part: part, seam: CGFloat(s.seam))
     }
 
     private func pane(_ part: SignPart) -> some View {
         sign(part)
-            .aspectRatio(1, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(s.backdrop == .panel ? 0 : 0.15)))
     }

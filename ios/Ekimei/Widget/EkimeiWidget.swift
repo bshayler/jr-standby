@@ -19,6 +19,7 @@ struct SignEntry: TimelineEntry {
     let dir: Int            // +1 or -1: which way "next" lies in the station list
     let appearance: Appearance
     let backdrop: Backdrop
+    var seam: CGFloat = 6
 }
 
 enum SignTimeline {
@@ -31,17 +32,17 @@ enum SignTimeline {
 
     /// One entry, or in ride mode the next 12 hours of stations. Entries are free; only reloads count against the budget.
     static func make(line: Line, index: Int, dir: Int, ride: RideMode,
-                     appearance: Appearance, backdrop: Backdrop) -> Timeline<SignEntry> {
+                     appearance: Appearance, backdrop: Backdrop, seam: CGFloat = 6) -> Timeline<SignEntry> {
         let minutes = ride.minutes
         guard minutes > 0 else {
-            let e = SignEntry(date: .now, line: line, index: index, dir: dir, appearance: appearance, backdrop: backdrop)
+            let e = SignEntry(date: .now, line: line, index: index, dir: dir, appearance: appearance, backdrop: backdrop, seam: seam)
             return Timeline(entries: [e], policy: .never)
         }
         let now = Date()
         let entries = (0..<(12 * 60 / minutes)).map { step -> SignEntry in
             let pos = line.advance(from: index, dir: dir, steps: step)
             return SignEntry(date: now.addingTimeInterval(Double(step * minutes * 60)),
-                             line: line, index: pos.index, dir: pos.dir, appearance: appearance, backdrop: backdrop)
+                             line: line, index: pos.index, dir: pos.dir, appearance: appearance, backdrop: backdrop, seam: seam)
         }
         return Timeline(entries: entries, policy: .atEnd)
     }
@@ -83,7 +84,7 @@ struct Provider: AppIntentTimelineProvider {
 struct SharedProvider: TimelineProvider {
     private func entry() -> SignEntry {
         let s = SignSettings.load()
-        return SignEntry(date: .now, line: s.line, index: s.safeIndex, dir: s.dir, appearance: s.appearance, backdrop: s.backdrop)
+        return SignEntry(date: .now, line: s.line, index: s.safeIndex, dir: s.dir, appearance: s.appearance, backdrop: s.backdrop, seam: CGFloat(s.seam))
     }
 
     func placeholder(in context: Context) -> SignEntry { SignTimeline.placeholder() }
@@ -91,7 +92,7 @@ struct SharedProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<SignEntry>) -> Void) {
         let s = SignSettings.load()
         completion(SignTimeline.make(line: s.line, index: s.safeIndex, dir: s.dir, ride: s.ride,
-                                     appearance: s.appearance, backdrop: s.backdrop))
+                                     appearance: s.appearance, backdrop: s.backdrop, seam: CGFloat(s.seam)))
     }
 }
 
@@ -120,7 +121,7 @@ struct EkimeiEntryView: View {
 
     var body: some View {
         SignView(line: entry.line, index: entry.index, dir: entry.dir, theme: theme,
-                 backdrop: entry.backdrop, part: part)
+                 backdrop: entry.backdrop, part: part, seam: entry.seam)
             .containerBackground(for: .widget) { fill }
     }
 }
