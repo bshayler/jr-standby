@@ -1,12 +1,12 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../site/style.css">
 <style>
 body{margin:0;background:#111}
-.pano{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#17402a 0%,#0d2216 55%,#0a1b11 100%);color:#f1efdd;font-family:-apple-system,"Hiragino Sans",IPAGothic,sans-serif}
+.pano{position:relative;overflow:hidden;background:#f6efdc;color:#1f2a1c;font-family:-apple-system,"Hiragino Sans",IPAGothic,sans-serif}
 .abs{position:absolute}
-.cap small{display:block;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#80c241}
+.cap small{display:block;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#2f6b2f}
 .cap h2{font-family:"Hiragino Mincho ProN","Noto Serif JP",Georgia,serif;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.06}
 .cap p{margin:0;opacity:.7;line-height:1.35}
-.dev{position:absolute;background:#000;box-shadow:0 0 0 3px #2d4a35,0 0 0 5px rgba(128,194,65,.22),0 60px 110px -20px rgba(0,0,0,.7)}
+.dev{position:absolute;background:#000;box-shadow:0 0 0 3px #2b2b2b,0 60px 90px -30px rgba(13,34,22,.55)}
 .dev img{display:block;width:100%;height:auto}
 .washi.screen{background:#f6efdc;color:#1f2a1c}
 </style></head><body><div id="out"></div>
@@ -24,38 +24,42 @@ function sign(s){return `<div class="screen" style="position:relative;width:100%
  <div class="band" style="position:absolute"><i></i><s></s><em style="left:6%"></em><em style="left:17%"></em><em style="left:28%"></em><em class="now" style="left:40%"></em><em style="left:58%"></em><em style="left:69%"></em><em style="left:80%"></em><em style="left:91%"></em></div>
  <div class="band-labels" style="position:absolute"><span>${s.prev}</span><span>${s.next}</span></div></div>`}
 function build(id,pw,ph){
- const N=6,W=N*pw,e=document.createElement('div');e.className='pano';e.id=id;e.style.cssText=`width:${W}px;height:${ph}px`;
+ const N=6,W=N*pw,bhh=Math.max(0.115*ph,pw*0.2),y0=Math.max(0.27*ph,0.065*ph+pw*0.33+40),A=ph-bhh-y0-ph*0.02,e=document.createElement('div');e.className='pano';e.id=id;e.style.cssText=`width:${W}px;height:${ph}px`;
  let h='';
  // seigaiha wave band across the whole strip
  const s=pw*0.09;
- h+=`<div class="abs" style="left:0;right:0;bottom:0;height:${ph*0.4}px;opacity:.75;background:radial-gradient(circle at 50% 100%,transparent 58%,#4a9a3c 59%,#4a9a3c 61%,transparent 62%) 0 0/${s}px ${s/2}px,radial-gradient(circle at 50% 100%,transparent 38%,#4a9a3c 39%,#4a9a3c 41%,transparent 42%) 0 0/${s}px ${s/2}px;-webkit-mask:linear-gradient(transparent,#000)"></div>`;
+ /* footer border drawn at the end */
  const cap=(i,a,b,c)=>`<div class="abs cap" style="left:${i*pw+pw*0.075}px;top:${ph*0.065}px;width:${pw*0.85}px"><small style="font-size:${pw*0.026}px;margin-bottom:${pw*0.02}px">${a}</small><h2 style="font-size:${pw*0.096}px">${b}</h2>${c?`<p style="font-size:${pw*0.037}px;margin-top:${pw*0.024}px">${c}</p>`:''}</div>`;
  const dev=(cx,top,w,inner,r=0.06)=>`<div class="dev" style="left:${cx-w/2}px;top:${top}px;width:${w}px;border-radius:${w*r}px;padding:${w*0.022}px">${inner}</div>`;
  const img=(f,rad)=>`<img src="real/${f}.png" style="border-radius:${rad}px">`;
  // P1+P2: one big landscape phone across the first seam
- const w1=pw*1.22;
+ const w1=Math.min(pw*1.6,0.82*A/0.48);
  h+=cap(0,'StandBy · iPhone · iPad','The next stop is<br>your nightstand.','A Japanese station sign with a live clock.');
  h+=cap(1,'Left + Right widgets','Two widgets.<br>One sign.','The line map runs straight across the StandBy gap.');
- h+=dev(pw,ph*0.5-w1*0.23,w1,img('standby-none',w1*0.035));
+ h+=dev(pw,y0+(A-w1*0.48)/2,w1,img('standby-none',w1*0.035));
  // P3: real app screen
- const w3=Math.min(pw*0.62,ph*0.6/2.17);
+ const w3=Math.min(pw*0.7,A/2.17*0.98);
  h+=cap(2,'45 lines · 1,000+ stations','Every line,<br>every stop.','Pick a line, a stop, a look and a ride mode.');
- h+=dev(2.5*pw,ph*0.27,w3,img('app-settings',w3*0.045),0.09);
+ h+=dev(2.5*pw,y0,w3,img('app-settings',w3*0.045),0.09);
  // P4+P5: ride stack across the 4th seam
- const wr=Math.min(pw*0.95,ph*0.55),step=Math.min(ph*0.17,wr*0.48);
+ const wr=Math.min(pw*1.0,A/1.36),step=wr*0.415;
  h+=cap(3,'Ride mode','Let it ride<br>along the line.','The sign moves to the next station every 5, 15 or 30 minutes.');
- [stops.shibuya,stops.harajuku,stops.yoyogi].forEach((st,i)=>{h+=dev(4*pw+(i-1)*wr*0.42,ph*0.34+i*step,wr,sign(st),0.07)});
+ [stops.shibuya,stops.harajuku,stops.yoyogi].forEach((st,i)=>{h+=dev(4*pw+(i-1)*wr*0.42,y0+i*step,wr,sign(st),0.07)});
  // P6: real panel vs none
- const w6=pw*0.9;
+ const w6=Math.min(pw*0.96,(A-pw*0.05)/0.93);
  h+=cap(5,'Your sign, your background','Sign colours,<br>black or none.','');
- h+=dev(5.5*pw,ph*0.30,w6,img('standby-panel',w6*0.035))+dev(5.5*pw,ph*0.30+w6*0.46+pw*0.05,w6,img('standby-none',w6*0.035));
- // connected line map along the bottom
- const by=ph*0.93,th=pw*0.016,names=[['渋谷','Shibuya'],['原宿','Harajuku'],['代々木','Yoyogi'],['新宿','Shinjuku'],['新大久保','Shin-Okubo'],['高田馬場','Takadanobaba']];
+ h+=dev(5.5*pw,y0,w6,img('standby-panel',w6*0.035))+dev(5.5*pw,y0+w6*0.47+pw*0.05,w6,img('standby-none',w6*0.035));
+ // bordered footer band with the connected line map
+ const bh=Math.max(0.115*ph,pw*0.2),by=ph-bh+bh*0.36,th=pw*0.016,s2=pw*0.06;
+ h+=`<div class="abs" style="left:0;right:0;bottom:0;height:${bh}px;background:#0d2216"></div>`;
+ h+=`<div class="abs" style="left:0;right:0;bottom:0;height:${bh}px;opacity:.9;background:radial-gradient(circle at 50% 100%,transparent 58%,#2f6b2f 59%,#2f6b2f 61%,transparent 62%) 0 0/${s2}px ${s2/2}px,radial-gradient(circle at 50% 100%,transparent 38%,#2f6b2f 39%,#2f6b2f 41%,transparent 42%) 0 0/${s2}px ${s2/2}px"></div>`;
+ h+=`<div class="abs" style="left:0;right:0;top:${ph-bh}px;height:${pw*0.012}px;background:#80c241"></div>`;
+ const names=[['渋谷','Shibuya'],['原宿','Harajuku'],['代々木','Yoyogi'],['新宿','Shinjuku'],['新大久保','Shin-Okubo'],['高田馬場','Takadanobaba']];
  h+=`<div class="abs" style="left:0;top:${by-th/2}px;width:${W-pw*0.05}px;height:${th}px;background:#80c241;border-radius:${th}px"></div>`;
  h+=`<div class="abs" style="left:${W-pw*0.07}px;top:${by-pw*0.03}px;border-left:${pw*0.055}px solid #80c241;border-top:${pw*0.03}px solid transparent;border-bottom:${pw*0.03}px solid transparent"></div>`;
- names.forEach((n,i)=>{const cx=(i+.5)*pw,r=pw*0.02;
-  h+=`<div class="abs" style="left:${cx-r}px;top:${by-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#0d2216;border:${pw*0.007}px solid #80c241;box-sizing:border-box"></div>`;
-  h+=`<div class="abs" style="left:${cx-pw*0.3}px;width:${pw*0.6}px;top:${by+pw*0.045}px;text-align:center"><div style="font-family:'Hiragino Mincho ProN','Noto Serif JP',serif;font-size:${pw*0.04}px">${n[0]}</div><div style="font-size:${pw*0.026}px;opacity:.65;color:#9db59a">${n[1]}</div></div>`});
+ names.forEach((n,i)=>{const cx=(i+.5)*pw,r=pw*0.022;
+  h+=`<div class="abs" style="left:${cx-r}px;top:${by-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#0d2216;border:${pw*0.008}px solid #80c241;box-sizing:border-box"></div>`;
+  h+=`<div class="abs" style="left:${cx-pw*0.3}px;width:${pw*0.6}px;top:${by+pw*0.04}px;text-align:center"><div style="font-family:'Hiragino Mincho ProN','Noto Serif JP',serif;font-size:${pw*0.04}px;color:#f1efdd">${n[0]}</div><div style="font-size:${pw*0.026}px;color:#9db59a">${n[1]}</div></div>`});
  e.innerHTML=h;document.getElementById('out').appendChild(e);
 }
 build('iphone',1320,2868);build('ipad',2064,2752);
