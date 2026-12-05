@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+body{margin:0;background:#222;display:flex;gap:30px;padding:30px;width:max-content}
+.scene{position:relative;width:760px;height:960px;overflow:hidden;border-radius:28px}
+.abs{position:absolute}
+.dev{position:absolute;background:#000;box-shadow:0 0 0 3px #2b2b2b,0 0 0 5px #0a0a0a}
+.dev .screen{margin:0}
+.glow{filter:blur(40px)}
+.sh{filter:blur(18px);background:#000;opacity:.55}
+</style></head><body>
+
+<!-- A: nightstand with lamp -->
+<div class="scene" id="a" style="background:linear-gradient(180deg,#46322c 0%,#2a1d1a 60%,#1b1210 100%)">
+ <div class="abs" style="left:0;right:0;top:0;height:560px;background:radial-gradient(ellipse at 62% 36%,rgba(255,196,120,.55),transparent 55%)"></div>
+ <!-- lamp -->
+ <div class="abs" style="left:470px;top:150px;width:210px;height:160px;background:linear-gradient(90deg,#e9d8b4,#fbefd2 50%,#e0cba2);border-radius:90px 90px 28px 28px/70px 70px 20px 20px;box-shadow:0 0 90px 30px rgba(255,200,120,.45)"></div>
+ <div class="abs" style="left:565px;top:305px;width:20px;height:210px;background:linear-gradient(90deg,#b9a98a,#efe3c8,#a89878)"></div>
+ <div class="abs" style="left:515px;top:500px;width:120px;height:26px;border-radius:50%;background:#d9cbab"></div>
+ <!-- nightstand -->
+ <div class="abs" style="left:-40px;top:560px;width:840px;height:30px;background:linear-gradient(180deg,#a3683c,#7a4a29);border-radius:6px"></div>
+ <div class="abs" style="left:-40px;top:590px;width:840px;height:400px;background:linear-gradient(180deg,#5d3a21,#3a2313)"></div>
+ <div class="abs" style="left:60px;top:640px;width:640px;height:150px;border:3px solid rgba(0,0,0,.25);border-radius:8px"></div>
+ <div class="abs" style="left:340px;top:700px;width:80px;height:22px;border-radius:50%;background:#c9a56b"></div>
+ <!-- remote / book -->
+ <div class="abs" style="left:420px;top:535px;width:170px;height:26px;background:#e8e2d4;border-radius:6px;transform:rotate(-4deg)"></div>
+ <div class="abs" style="left:430px;top:518px;width:150px;height:20px;background:#2f6b2f;border-radius:5px;transform:rotate(-4deg)"></div>
+ <!-- phone -->
+ <div class="abs sh" style="left:70px;top:520px;width:380px;height:50px;border-radius:50%"></div>
+ <div class="dev" style="left:60px;top:300px;width:400px;height:226px;border-radius:38px;padding:13px;transform:perspective(1100px) rotateY(18deg) rotateZ(-6deg);transform-origin:50% 100%">
+  <div class="screen">
+   <span class="seal">JY<b>20</b></span><span class="mark serif">山</span>
+   <div class="vname serif"><span>渋</span><span>谷</span></div><div class="rvline"></div>
+   <div class="reading"><small class="serif">しぶや</small><b>Shibuya</b></div>
+   <div class="clock">11:42<small>PM</small></div><div class="date">Sat, Dec 5</div>
+   <div class="next">次は<b>原宿</b>Harajuku</div>
+   <div class="band"><i></i><s></s><em style="left:6%"></em><em style="left:17%"></em><em style="left:28%"></em><em class="now" style="left:40%"></em><em style="left:58%"></em><em style="left:69%"></em><em style="left:80%"></em><em style="left:91%"></em></div>
+   <div class="band-labels"><span>恵比寿</span><span>原宿</span></div>
+  </div></div>
+ <div class="abs" style="left:300px;top:150px;color:rgba(255,255,255,.0)">.</div>
+</div>
+
+<!-- B: desk with monitor and coffee -->
+<div class="scene" id="b" style="background:linear-gradient(180deg,#d8d2c4 0%,#c9c2b2 55%,#b7ae9c 100%)">
+ <div class="abs" style="left:-20px;top:0;width:260px;height:520px;background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(255,255,255,.1));"></div>
+ <!-- monitor -->
+ <div class="abs" style="left:170px;top:90px;width:470px;height:300px;background:#151515;border-radius:14px;border:10px solid #e8e6e0;box-shadow:0 18px 40px rgba(0,0,0,.25)"></div>
+ <div class="abs" style="left:215px;top:130px;width:380px;height:210px;background:linear-gradient(135deg,#2f6b2f,#80c241 60%,#e4513a);border-radius:6px;opacity:.9"></div>
+ <div class="abs" style="left:370px;top:392px;width:70px;height:90px;background:linear-gradient(90deg,#cfcdc6,#f0eee8,#cfcdc6)"></div>
+ <!-- desk -->
+ <div class="abs" style="left:-20px;top:470px;width:800px;height:520px;background:linear-gradient(180deg,#b16d3f 0%,#9a5a31 40%,#7e4624 100%)"></div>
+ <div class="abs" style="left:-20px;top:470px;width:800px;height:520px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 30px)"></div>
+ <!-- keyboard -->
+ 
+ <!-- mug -->
+ <div class="abs" style="left:540px;top:600px;width:110px;height:100px;background:linear-gradient(90deg,#2f6b2f,#4f9a2c 40%,#2a5c2a);border-radius:8px 8px 40px 40px"></div>
+ <div class="abs" style="left:640px;top:625px;width:34px;height:44px;border:9px solid #2f6b2f;border-left:none;border-radius:0 24px 24px 0"></div>
+ <div class="abs" style="left:545px;top:598px;width:100px;height:16px;border-radius:50%;background:#3a2313"></div>
+ <!-- phone on stand -->
+ <div class="abs sh" style="left:60px;top:735px;width:330px;height:40px;border-radius:50%"></div>
+ <div class="abs" style="left:150px;top:640px;width:150px;height:92px;background:linear-gradient(180deg,#e9e6df,#c9c5ba);border-radius:50% 50% 14px 14px / 30% 30% 14px 14px;"></div>
+ <div class="dev" style="left:60px;top:450px;width:340px;height:192px;border-radius:32px;padding:11px;transform:perspective(1000px) rotateY(-14deg) rotateZ(2deg);transform-origin:50% 100%">
+  <div class="screen">
+   <span class="seal">JY<b>20</b></span><span class="mark serif">山</span>
+   <div class="vname serif"><span>渋</span><span>谷</span></div><div class="rvline"></div>
+   <div class="reading"><small class="serif">しぶや</small><b>Shibuya</b></div>
+   <div class="clock">9:41<small>AM</small></div><div class="date">Mon, Dec 7</div>
+   <div class="next">次は<b>原宿</b>Harajuku</div>
+   <div class="band"><i></i><s></s><em style="left:6%"></em><em style="left:17%"></em><em style="left:28%"></em><em class="now" style="left:40%"></em><em style="left:58%"></em><em style="left:69%"></em><em style="left:80%"></em><em style="left:91%"></em></div>
+   <div class="band-labels"><span>恵比寿</span><span>原宿</span></div>
+  </div></div>
+</div>
+
+<!-- C: iPad in a dark studio -->
+<div class="scene" id="c" style="background:linear-gradient(180deg,#101a14 0%,#0b110d 100%)">
+ <div class="abs" style="left:0;right:0;top:0;height:420px;background:radial-gradient(ellipse at 30% 20%,rgba(128,194,65,.28),transparent 60%)"></div>
+ <!-- shelves with objects -->
+ <div class="abs" style="left:40px;top:150px;width:680px;height:10px;background:#2a3a2d"></div>
+ <div class="abs" style="left:60px;top:90px;width:60px;height:60px;background:#e4513a;border-radius:6px"></div>
+ <div class="abs" style="left:140px;top:60px;width:44px;height:90px;background:#f1efdd;border-radius:4px"></div>
+ <div class="abs" style="left:200px;top:100px;width:70px;height:50px;background:#80c241;border-radius:50% 50% 6px 6px"></div>
+ <div class="abs" style="left:560px;top:70px;width:90px;height:80px;background:#2f6b2f;border-radius:10px"></div>
+ <div class="abs" style="left:40px;top:300px;width:680px;height:10px;background:#2a3a2d"></div>
+ <div class="abs" style="left:100px;top:230px;width:120px;height:70px;background:#1d2b21;border:2px solid #34503a"></div>
+ <div class="abs" style="left:500px;top:210px;width:40px;height:90px;background:#f6efdc;border-radius:20px 20px 4px 4px"></div>
+ <!-- desk -->
+ <div class="abs" style="left:-20px;top:560px;width:800px;height:420px;background:linear-gradient(180deg,#1b2a1f,#0c140e)"></div>
+ <div class="abs" style="left:-20px;top:556px;width:800px;height:6px;background:#3a5440"></div>
+ <!-- keyboard -->
+ <div class="abs" style="left:240px;top:820px;width:420px;height:90px;background:linear-gradient(180deg,#e8e5dc,#c9c5ba);border-radius:12px;transform:perspective(600px) rotateX(40deg)"></div>
+ <!-- ipad -->
+ <div class="abs sh" style="left:60px;top:720px;width:560px;height:50px;border-radius:50%"></div>
+ <div class="dev" style="left:70px;top:420px;width:620px;height:322px;border-radius:30px;padding:26px 28px;background:#050505;transform:perspective(1400px) rotateY(10deg);transform-origin:50% 100%">
+  <div class="screen">
+   <span class="seal">JY<b>20</b></span><span class="mark serif">山</span>
+   <div class="vname serif"><span>渋</span><span>谷</span></div><div class="rvline"></div>
+   <div class="reading"><small class="serif">しぶや</small><b>Shibuya</b></div>
+   <div class="clock">11:42<small>PM</small></div><div class="date">Sat, Dec 5</div>
+   <div class="next">次は<b>原宿</b>Harajuku</div>
+   <div class="band"><i></i><s></s><em style="left:6%"></em><em style="left:17%"></em><em style="left:28%"></em><em class="now" style="left:40%"></em><em style="left:58%"></em><em style="left:69%"></em><em style="left:80%"></em><em style="left:91%"></em></div>
+   <div class="band-labels"><span>恵比寿</span><span>原宿</span></div>
+   
+  </div></div>
+</div>
+</body></html>

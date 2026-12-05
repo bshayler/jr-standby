@@ -50,6 +50,10 @@ h2{font-size:clamp(28px,3.6vw,42px)}
 .band em{position:absolute;top:2cqw;width:2.2cqw;height:2.2cqw;margin:-1.1cqw 0 0 -1.1cqw;border-radius:50%;background:#0d2216;border:.5cqw solid var(--green)}
 .band em.now{width:4.6cqw;height:4.6cqw;margin:-2.3cqw 0 0 -2.3cqw;border:.9cqw solid var(--red);box-shadow:0 0 0 .6cqw var(--green)}
 .band-labels{left:3.5cqw;right:3.5cqw;top:42cqw;display:flex;justify-content:space-between;font-size:3.4cqw;font-family:"Hiragino Mincho ProN","Noto Serif JP",serif}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.shots figure{margin:0}.shots img{width:100%;height:auto;display:block;border-radius:20px}
+.shots figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+@media(max-width:820px){.shots{grid-template-columns:1fr}}
 section{padding:84px 0}
 .head{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:40px;flex-wrap:wrap}
 .head p{max-width:26em;color:var(--muted);margin:0}
