@@ -60,11 +60,18 @@ Ekimei is a clock and sign for the iPhone StandBy screen. No sign-in is required
 To see the widgets: (1) open the app and choose a line and station, (2) go to Settings › StandBy and turn it on, (3) put the iPhone on its side on a charger, (4) touch and hold the widget screen, tap +, and add "Sign – Left" and "Sign – Right" from Ekimei.
 The app works offline. Station data comes from English Wikipedia (CC BY-SA 4.0); attribution is in the app (About) and on the website.
 
-## Screenshots (appstore/screenshots)
-| Display | Size | Files |
+## Screenshots (appstore/screenshots, also zipped as screenshots-all-sizes.zip)
+Six connected panels per size. Upload them in order 1 to 6.
+| Display | Size | Folder |
 |---|---|---|
-| iPhone 6.9" | 1320 × 2868 | iphone-1.png … iphone-6.png |
-| iPad 13" | 2064 × 2752 | ipad-1.png … ipad-6.png |
+| iPhone 6.9" (required) | 1320 × 2868 | iphone-6.9in-1320x2868 |
+| iPhone 6.5" | 1284 × 2778 | iphone-6.5in-1284x2778 |
+| iPhone 6.3" | 1206 × 2622 | iphone-6.3in-1206x2622 |
+| iPhone 6.1" | 1179 × 2556 | iphone-6.1in-1179x2556 |
+| iPad 13" (required for iPad) | 2064 × 2752 | ipad-13in-2064x2752 |
+| iPad 12.9" | 2048 × 2732 | ipad-12.9in-2048x2732 |
+
+App Store Connect only requires the 6.9" iPhone and 13" iPad sets and scales them for the other sizes, so the extra folders are optional.
 
 The six panels are cut from one continuous panorama (`appstore/panorama.html`), so the landscape phones and the green line map run across neighbouring screenshots. Upload them in order 1 to 6. The StandBy and settings images inside are real captures from the app (`appstore/real/`); the ride-mode panel is drawn from the app's design, so swap in a capture if you want. Regenerate by loading `panorama.html` from the repo root over a local web server and slicing the output into panels.
 
