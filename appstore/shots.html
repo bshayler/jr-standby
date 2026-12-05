@@ -52,9 +52,9 @@ function make(pad){
  const ph=(inner,top,extra='')=>`<div class="ph" style="top:${top}${u};${extra}">${inner}</div>`;
  return [
  {bg:'cream',html:cap('StandBy · iPhone · iPad','The next stop is<br>your nightstand.','A Japanese station sign with a live clock.')+ph(sign(stops.shibuya),P(42,58),pad?'width:84cqw':'')},
- {bg:'deep',html:cap('Left + Right widgets','Two widgets.<br>One sign.','The line map runs straight across the StandBy gap.')+`<div class="ph" style="top:${P(44,58)}${u};padding:3.2cqw;${pad?'width:84cqw':''}"><img class="pair" src="pair.png"></div>`},
- {bg:'cream',html:cap('45 lines · 1,000+ stations','Every line,<br>every stop.','Yamanote, Chūō, Osaka Loop, Kansai, Hokkaido, Kyushu and more.')+`<div style="position:absolute;left:${pad?22:12}cqw;right:${pad?22:12}cqw;top:${P(41,48)}${u};z-index:2;box-shadow:0 4cqw 8cqw -2cqw rgba(13,34,22,.4);border-radius:5.4cqw">${list}</div>`},
- {bg:'cream',html:cap('Three ways to look','Washi by day.<br>Forest by night.','Or pure black so only the sign glows.')+ph(sign(stops.shibuya,'washi'),P(36,52),'width:'+P(80,70)+'cqw;')+ph(sign(stops.shibuya),P(60,90),'width:'+P(80,70)+'cqw;')},
+ {bg:'deep',html:cap('Left + Right widgets','Two widgets.<br>One sign.','The line map runs straight across the StandBy gap.')+`<div class="ph" style="top:${P(44,58)}${u};padding:3.2cqw;${pad?'width:84cqw':''}"><img class="pair" src="real/standby-none.png"></div>`},
+ {bg:'cream',html:cap('45 lines · 1,000+ stations','Every line,<br>every stop.','Pick a line, a stop, a look and a ride mode.')+`<div class="ph" style="top:${pad?48:28}${u};width:${pad?38:66}cqw;border-radius:6cqw;padding:2cqw"><img class="pair" style="border-radius:4.4cqw" src="real/app-settings.png"></div>`},
+ {bg:'cream',html:cap('Your sign, your background','Sign colours,<br>black or none.','Set Background to None and the line runs across the StandBy gap.')+ph('<img class="pair" src="real/standby-panel.png">',P(36,52),'width:'+P(84,70)+'cqw;padding:3cqw')+ph('<img class="pair" src="real/standby-none.png">',P(58,86),'width:'+P(84,70)+'cqw;padding:3cqw')},
  {bg:'deep',html:cap('Ride mode','Let it ride<br>along the line.','The sign moves to the next station every 5, 15 or 30 minutes.')+(pad?
    ph(sign(stops.shibuya),50,'width:58cqw;left:36cqw')+ph(sign(stops.harajuku),76,'width:58cqw;left:50cqw')+ph(sign(stops.yoyogi),102,'width:58cqw;left:64cqw'):
    ph(sign(stops.shibuya),35,'width:66cqw;left:38cqw')+ph(sign(stops.harajuku),53,'width:66cqw;left:50cqw')+ph(sign(stops.yoyogi),71,'width:66cqw;left:62cqw'))}
