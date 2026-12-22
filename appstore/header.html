@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:100vw;height:100vh;overflow:hidden;background:#f6efdc;font-family:"Inter","IPAGothic",sans-serif;color:#0d2216}
+.stage{position:relative;width:100vw;height:100vh;container-type:size;overflow:hidden}
+.band{position:absolute;left:0;right:0;bottom:0;height:9cqh;background:#0d2216;border-top:.5cqh solid #2fb36a}
+.dev{position:absolute;background:#000;border-radius:3.2cqh;padding:.9cqh;box-shadow:0 2cqh 5cqh rgba(13,34,22,.35),0 0 0 .25cqh #1c1c1c}
+.dev img{display:block;width:100%;border-radius:2.4cqh}
+.t{position:absolute}
+.name{font-weight:800;letter-spacing:-.02em}
+.sub{color:#2c5a3f}
+.ic{position:absolute;border-radius:22.4%;box-shadow:0 1cqh 3cqh rgba(13,34,22,.3)}
+.k{position:absolute;color:#1f7a47;opacity:.12;font-weight:900;line-height:1}
+body.wide .k{font-size:90cqh;left:-4cqw;top:-6cqh}
+</style>
+<body class="wide"><div class="stage" id=s>
+<div class="k" id=k>駅</div>
+<div class="band"></div>
+<img class="ic" id=ic src="../site/icon.png">
+<div class="t name" id=n>Ekimei</div>
+<div class="t sub" id=sb>Your StandBy screen,<br>as a Japanese station sign.</div>
+<div class="dev" id=d><img src="real/standby-none.png"></div>
+</div>
+<script>
+const m=new URLSearchParams(location.search).get('m');
+const S=document.getElementById('s'),$=id=>document.getElementById(id);
+const L={
+ header:{ic:[5,18,12],n:[5,38,0,13],sb:[5,66,2.9],d:[48,14,47]},
+ search:{ic:[50,8,0],n:[0,0,0,0],sb:[0,0,0],d:[7,30,86]},
+};
+const st=(e,o)=>Object.assign(e.style,o);
+const c=(v)=>v+'cqw';
+if(m==='header'){ // 21:9, 3840x1646
+ st($('ic'),{left:'5cqw',top:'16cqh',width:'9cqh',height:'9cqh',display:'none'});
+ st($('ic'),{display:'block',left:'5cqw',top:'15cqh',width:'20cqh',height:'20cqh'});
+ st($('n'),{left:'5cqw',top:'40cqh',fontSize:'24cqh'});
+ st($('sb'),{left:'5.2cqw',top:'68cqh',fontSize:'6.2cqh',lineHeight:1.35});
+ st($('d'),{left:'46cqw',top:'13cqh',width:'50cqw'});
+}else if(m==='search'){ // 3:2, centred
+ document.querySelector('.band').style.display='none';
+ st($('ic'),{left:'43cqw',top:'4cqh',width:'14cqw',height:'14cqw'});
+ st($('n'),{left:'0',right:'0',textAlign:'center',top:'26cqh',fontSize:'9cqw'});
+ st($('sb'),{left:'0',right:'0',textAlign:'center',top:'44cqh',fontSize:'2.6cqw',lineHeight:1.3});
+ st($('d'),{left:'27cqw',top:'62cqh',width:'46cqw'});
+ $('k').style.display='none';
+}else{ // universal 16:9
+ st($('ic'),{left:'6cqw',top:'16cqh',width:'20cqh',height:'20cqh'});
+ st($('n'),{left:'6cqw',top:'41cqh',fontSize:'22cqh'});
+ st($('sb'),{left:'6.2cqw',top:'68cqh',fontSize:'5.6cqh',lineHeight:1.35});
+ st($('d'),{left:'47cqw',top:'14cqh',width:'49cqw'});
+}
+</script>
