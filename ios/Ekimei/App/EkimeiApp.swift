@@ -48,13 +48,17 @@ struct ContentView: View {
                 Section {
                     Toggle("Date", isOn: Binding(get: { s.options.showDate }, set: { s.showDate = $0 }))
                     Toggle("Next station", isOn: Binding(get: { s.options.showNext }, set: { s.showNext = $0 }))
+                    Toggle("Station number", isOn: Binding(get: { s.options.showSeal }, set: { s.showSeal = $0 }))
+                    Toggle("Line mark", isOn: Binding(get: { s.options.showLineMark }, set: { s.showLineMark = $0 }))
+                    Toggle("Hiragana reading", isOn: Binding(get: { s.options.showKana }, set: { s.showKana = $0 }))
+                    Toggle("Romaji name", isOn: Binding(get: { s.options.showRomaji }, set: { s.showRomaji = $0 }))
                     Picker("Bottom line", selection: Binding(get: { s.options.map }, set: { s.map = $0 })) {
                         ForEach(MapStyle.allCases) { Text($0.label).tag($0) }
                     }
                 } header: {
                     Text("Show on the sign")
                 } footer: {
-                    Text("Turn things off for a simpler sign. The station name and clock always stay.")
+                    Text("Turn things off for a simpler sign. The kanji station name and the clock always stay.")
                 }
                 Section("StandBy preview") {
                     GeometryReader { geo in

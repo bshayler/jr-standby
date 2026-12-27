@@ -70,6 +70,10 @@ struct SignOptions: Equatable {
     var showDate = true
     var showNext = true
     var map: MapStyle = .full
+    var showSeal = true
+    var showLineMark = true
+    var showKana = true
+    var showRomaji = true
 }
 
 // MARK: - Settings stored in the App Group
@@ -89,7 +93,13 @@ struct SignSettings: Codable, Equatable {
     var showDate: Bool? = true
     var showNext: Bool? = true
     var map: MapStyle? = .full
-    var options: SignOptions { SignOptions(showDate: showDate ?? true, showNext: showNext ?? true, map: map ?? .full) }
+    var showSeal: Bool? = true
+    var showLineMark: Bool? = true
+    var showKana: Bool? = true
+    var showRomaji: Bool? = true
+    var options: SignOptions { SignOptions(showDate: showDate ?? true, showNext: showNext ?? true, map: map ?? .full,
+                                    showSeal: showSeal ?? true, showLineMark: showLineMark ?? true,
+                                    showKana: showKana ?? true, showRomaji: showRomaji ?? true) }
 
     static let groupID = "group.com.bshayler.ekimei"
     private static let key = "signSettings"

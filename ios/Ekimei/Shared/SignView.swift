@@ -198,8 +198,8 @@ struct SignView: View {
         let size = u * min(12.5, 26 / CGFloat(max(1, chars.count)))
         return VStack(spacing: 0) {
             HStack(spacing: u * 1.4) {
-                seal(u: u, box: box)
-                lineMark(u: u, box: box)
+                if opts.showSeal { seal(u: u, box: box) }
+                if opts.showLineMark { lineMark(u: u, box: box) }
                 Spacer(minLength: 0)
             }
             HStack(spacing: u * 3) {
@@ -213,8 +213,8 @@ struct SignView: View {
                 Rectangle().fill(theme.brand).frame(width: u * 0.5).padding(.vertical, u * 2)
                 VStack(alignment: .leading, spacing: u * 0.8) {
                     Spacer(minLength: 0)
-                    Text(current.kana).font(mincho(u * 3.6)).foregroundStyle(theme.muted)
-                    Text(current.romaji).font(.system(size: u * 6, weight: .bold)).foregroundStyle(theme.ink)
+                    if opts.showKana { Text(current.kana).font(mincho(u * 3.6)).foregroundStyle(theme.muted) }
+                    if opts.showRomaji { Text(current.romaji).font(.system(size: u * 6, weight: .bold)).foregroundStyle(theme.ink) }
                 }
                 .lineLimit(1).minimumScaleFactor(0.4)
                 Spacer(minLength: 0)
@@ -342,12 +342,16 @@ struct SignView: View {
 
     private func reading(u: CGFloat, wide: Bool) -> some View {
         VStack(alignment: wide ? .leading : .center, spacing: u * 0.6) {
-            Text(current.kana)
-                .font(mincho(u * 4.4)).tracking(u * 1.0)
-                .foregroundStyle(theme.muted)
-            Text(current.romaji)
-                .font(.system(size: u * (wide ? 9 : 7), weight: .bold))
-                .foregroundStyle(theme.ink)
+            if opts.showKana {
+                Text(current.kana)
+                    .font(mincho(u * 4.4)).tracking(u * 1.0)
+                    .foregroundStyle(theme.muted)
+            }
+            if opts.showRomaji {
+                Text(current.romaji)
+                    .font(.system(size: u * (wide ? 9 : 7), weight: .bold))
+                    .foregroundStyle(theme.ink)
+            }
         }
         .lineLimit(1).minimumScaleFactor(0.3)
     }
@@ -362,8 +366,8 @@ struct SignView: View {
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(theme.ink)
             Spacer(minLength: 0)
-            seal(u: u, box: box)
-            lineMark(u: u, box: box)
+            if opts.showSeal { seal(u: u, box: box) }
+            if opts.showLineMark { lineMark(u: u, box: box) }
         }
         .frame(height: box)
     }
