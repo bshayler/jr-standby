@@ -5278,7 +5278,7 @@
   "name": "Dosan Line (Tadotsu–Kōchi) 土讃線",
   "ch": "土",
   "pre": "D",
-  "color": "#0095d9",
+  "color": "#e25885",
   "loop": false,
   "start": 33,
   "stations": [
@@ -5494,7 +5494,7 @@
   "name": "Dosan Line (Kōchi–Kubokawa) 土讃線",
   "ch": "土",
   "pre": "K",
-  "color": "#0095d9",
+  "color": "#e25885",
   "loop": false,
   "start": 0,
   "stations": [
@@ -5668,7 +5668,7 @@
   "name": "Kōtoku Line 高徳線",
   "ch": "徳",
   "pre": "T",
-  "color": "#0095d9",
+  "color": "#9acd32",
   "loop": false,
   "start": 28,
   "stations": [
@@ -5854,7 +5854,7 @@
   "name": "Yosan Line 予讃線",
   "ch": "予",
   "pre": "Y",
-  "color": "#0095d9",
+  "color": "#fbaf18",
   "loop": false,
   "start": 0,
   "stations": [
@@ -6202,7 +6202,7 @@
   "name": "Yosan Line (Matsuyama–Uwajima) 予讃線",
   "ch": "予",
   "pre": "U",
-  "color": "#0095d9",
+  "color": "#fbaf18",
   "loop": false,
   "start": 0,
   "stations": [
@@ -6388,7 +6388,7 @@
   "name": "Yosan Line (Mukaibara–Iyo-Ōzu) 予讃線",
   "ch": "予",
   "pre": "S",
-  "color": "#0095d9",
+  "color": "#fbaf18",
   "loop": false,
   "start": 12,
   "stations": [
