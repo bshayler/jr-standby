@@ -81,8 +81,8 @@ struct SignView: View {
     var part: SignPart = .full
     /// Gap between the two StandBy widgets, in sign units (a widget is 60 units wide).
     var seam: CGFloat = 6
-    /// Simple mode: just the station name and the clock (no date, next station or line map).
-    var simple: Bool = false
+    /// Which parts to show (date, next station, line map).
+    var opts = SignOptions()
 
     private var current: Station { line.stations[index] }
     private var previous: Station? { line.neighbour(of: index, step: -dir) }
@@ -122,7 +122,7 @@ struct SignView: View {
                             Spacer(minLength: 0)
                             reading(u: u, wide: true)
                             Spacer(minLength: 0)
-                            if !simple { strip(u: u, count: 11, full: true) }
+                            bottom(u: u, count: 11, full: true)
                         }
                     }
                     .padding(.horizontal, u * 4).padding(.vertical, u * 3.2)
@@ -133,7 +133,7 @@ struct SignView: View {
                         horizontalName(u: u)
                         reading(u: u, wide: false)
                         Spacer(minLength: 0)
-                        if !simple { strip(u: u, count: 7, full: false) }
+                        bottom(u: u, count: 7, full: false)
                     }
                     .padding(.horizontal, u * 3.5).padding(.vertical, u * 3)
                 }
@@ -152,8 +152,8 @@ struct SignView: View {
         let gap = u * seam
         let W = 2 * w + gap
         let pad = u * 3.5
-        let bandH = simple ? u * 6 : u * 15
-        let extra = simple ? u * 1.5 : u * 2.5
+        let bandH: CGFloat = { switch opts.map { case .full: return u * 15; case .arrow: return u * 6; case .none: return 0 } }()
+        let extra: CGFloat = { switch opts.map { case .full: return u * 2.5; case .arrow: return u * 1.5; case .none: return 0 } }()
         return ZStack(alignment: .topLeading) {
             if backdrop == .panel {
                 theme.paper
@@ -170,7 +170,7 @@ struct SignView: View {
             rightSide(u: u, w: w, h: h, pad: pad, bandH: bandH + extra)
                 .frame(width: w, height: h)
                 .offset(x: w + gap)
-            (simple ? AnyView(arrowLine(u: u, W: W, pad: pad)) : AnyView(band(u: u, w: w, gap: gap, pad: pad)))
+            (opts.map == .full ? AnyView(band(u: u, w: w, gap: gap, pad: pad)) : opts.map == .arrow ? AnyView(arrowLine(u: u, W: W, pad: pad)) : AnyView(EmptyView()))
                 .frame(width: W, height: bandH, alignment: .top)
                 .offset(y: h - pad - bandH)
         }
@@ -215,19 +215,20 @@ struct SignView: View {
     }
 
     private func rightSide(u: CGFloat, w: CGFloat, h: CGFloat, pad: CGFloat, bandH: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: u * 1.5) {
-            if simple { Spacer(minLength: 0) }
+        let bare = !opts.showDate && !opts.showNext
+        return VStack(alignment: .leading, spacing: u * 1.5) {
+            if bare { Spacer(minLength: 0) }
             Text(Date(), style: .time)
-                .font(.system(size: u * (simple ? 14 : 12), weight: .bold)).monospacedDigit()
+                .font(.system(size: u * (bare ? 14 : 12), weight: .bold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .foregroundStyle(theme.ink)
-            if simple { Spacer(minLength: 0) }
-            if !simple { Text(Date(), style: .date)
+            if bare { Spacer(minLength: 0) }
+            if opts.showDate { Text(Date(), style: .date)
                 .font(.system(size: u * 4, weight: .medium))
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(theme.muted) }
-            if !simple { Spacer(minLength: 0) }
-            if !simple, let n = next {
+            if !bare { Spacer(minLength: 0) }
+            if opts.showNext, let n = next {
                 HStack(alignment: .firstTextBaseline, spacing: u * 1.5) {
                     Text("次は").font(mincho(u * 3.4)).foregroundStyle(theme.brand)
                     Text(n.kanji).font(mincho(u * 6.5)).foregroundStyle(theme.ink)
@@ -242,7 +243,21 @@ struct SignView: View {
         .padding(.bottom, pad + bandH)
     }
 
-    /// Simple mode: just the line and its arrowhead, running through both widgets.
+    /// Bottom of the full sign: the station map, a plain arrow, or nothing.
+    @ViewBuilder
+    private func bottom(u: CGFloat, count: Int, full: Bool) -> some View {
+        switch opts.map {
+        case .full: strip(u: u, count: count, full: full)
+        case .arrow:
+            HStack(spacing: -u * 0.6) {
+                Capsule().fill(line.tint).frame(height: u * 1.2)
+                Triangle().fill(line.tint).frame(width: u * 3.2, height: u * 4.2)
+            }
+        case .none: EmptyView()
+        }
+    }
+
+    /// Just the line and its arrowhead, running through both widgets.
     private func arrowLine(u: CGFloat, W: CGFloat, pad: CGFloat) -> some View {
         let arrow = u * 3
         return ZStack(alignment: .topLeading) {

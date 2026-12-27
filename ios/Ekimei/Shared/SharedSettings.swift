@@ -56,6 +56,22 @@ enum Backdrop: String, AppEnum, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// What runs along the bottom of the sign.
+enum MapStyle: String, Codable, CaseIterable, Identifiable {
+    case full, arrow, none
+    var id: String { rawValue }
+    var label: String {
+        switch self { case .full: "Stations"; case .arrow: "Arrow only"; case .none: "Off" }
+    }
+}
+
+/// Which parts of the sign are shown.
+struct SignOptions: Equatable {
+    var showDate = true
+    var showNext = true
+    var map: MapStyle = .full
+}
+
 // MARK: - Settings stored in the App Group
 
 /// What the app saves and the Left / Right widgets read. Change `groupID` to your own App Group
@@ -69,9 +85,11 @@ struct SignSettings: Codable, Equatable {
     var ride: RideMode = .off
     /// Width of the gap between the Left and Right widgets, in sign units (6 is about right on iPhone).
     var seam: Double = 6
-    /// Simple mode (optional so settings saved by older versions still load).
-    var simple: Bool? = false
-    var isSimple: Bool { simple ?? false }
+    /// What to show (optional so settings saved by older versions still load).
+    var showDate: Bool? = true
+    var showNext: Bool? = true
+    var map: MapStyle? = .full
+    var options: SignOptions { SignOptions(showDate: showDate ?? true, showNext: showNext ?? true, map: map ?? .full) }
 
     static let groupID = "group.com.bshayler.ekimei"
     private static let key = "signSettings"

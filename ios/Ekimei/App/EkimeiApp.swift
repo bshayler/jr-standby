@@ -44,7 +44,17 @@ struct ContentView: View {
                     Picker("Background", selection: $s.backdrop) {
                         ForEach(Backdrop.allCases) { Text($0.label).tag($0) }
                     }
-                    Toggle("Simple mode", isOn: Binding(get: { s.isSimple }, set: { s.simple = $0 }))
+                }
+                Section {
+                    Toggle("Date", isOn: Binding(get: { s.options.showDate }, set: { s.showDate = $0 }))
+                    Toggle("Next station", isOn: Binding(get: { s.options.showNext }, set: { s.showNext = $0 }))
+                    Picker("Bottom line", selection: Binding(get: { s.options.map }, set: { s.map = $0 })) {
+                        ForEach(MapStyle.allCases) { Text($0.label).tag($0) }
+                    }
+                } header: {
+                    Text("Show on the sign")
+                } footer: {
+                    Text("Turn things off for a simpler sign. The station name and clock always stay.")
                 }
                 Section("StandBy preview") {
                     GeometryReader { geo in
@@ -94,7 +104,7 @@ struct ContentView: View {
     }
 
     private func sign(_ part: SignPart) -> some View {
-        SignView(line: s.line, index: s.safeIndex, dir: s.dir, theme: theme, backdrop: s.backdrop, part: part, seam: CGFloat(s.seam), simple: s.isSimple)
+        SignView(line: s.line, index: s.safeIndex, dir: s.dir, theme: theme, backdrop: s.backdrop, part: part, seam: CGFloat(s.seam), opts: s.options)
     }
 
     private func pane(_ part: SignPart) -> some View {
