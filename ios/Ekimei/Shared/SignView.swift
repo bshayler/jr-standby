@@ -162,9 +162,9 @@ struct SignView: View {
             } else if backdrop == .black {
                 Color.black
             }
-            leftSide(u: u, w: w, h: h, pad: pad, bandH: bandH)
+            leftSide(u: u, w: w, h: h, pad: pad, bandH: bandH + u * 2.5)
                 .frame(width: w, height: h)
-            rightSide(u: u, w: w, h: h, pad: pad, bandH: bandH)
+            rightSide(u: u, w: w, h: h, pad: pad, bandH: bandH + u * 2.5)
                 .frame(width: w, height: h)
                 .offset(x: w + gap)
             band(u: u, w: w, gap: gap, pad: pad)
