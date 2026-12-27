@@ -83,10 +83,22 @@ struct SignView: View {
     var seam: CGFloat = 6
     /// Which parts to show (date, next station, line map).
     var opts = SignOptions()
+    /// The time to show. Widgets pass their timeline entry's date; when nil the clock ticks by itself (app).
+    var now: Date? = nil
 
     private var current: Station { line.stations[index] }
     private var previous: Station? { line.neighbour(of: index, step: -dir) }
     private var next: Station? { line.neighbour(of: index, step: dir) }
+
+    /// A clock or date label that is correct both in widgets (fixed entry date) and in the app (updates every minute).
+    @ViewBuilder
+    private func clock(_ style: Text.DateStyle) -> some View {
+        if let now {
+            Text(now, style: style)
+        } else {
+            TimelineView(.everyMinute) { ctx in Text(ctx.date, style: style) }
+        }
+    }
 
     private func mincho(_ size: CGFloat) -> Font { .custom("HiraMinProN-W6", fixedSize: size) }
 
@@ -218,12 +230,12 @@ struct SignView: View {
         let bare = !opts.showDate && !opts.showNext
         return VStack(alignment: .leading, spacing: u * 1.5) {
             if bare { Spacer(minLength: 0) }
-            Text(Date(), style: .time)
+            clock(.time)
                 .font(.system(size: u * (bare ? 14 : 12), weight: .bold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .foregroundStyle(theme.ink)
             if bare { Spacer(minLength: 0) }
-            if opts.showDate { Text(Date(), style: .date)
+            if opts.showDate { clock(.date)
                 .font(.system(size: u * 4, weight: .medium))
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(theme.muted) }
@@ -345,7 +357,7 @@ struct SignView: View {
     private func header(u: CGFloat) -> some View {
         let box = u * 6.4
         return HStack(spacing: u * 1.6) {
-            Text(Date(), style: .time)
+            clock(.time)
                 .font(.system(size: u * 5.2, weight: .bold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(theme.ink)

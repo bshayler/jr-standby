@@ -34,15 +34,13 @@ enum SignTimeline {
     /// One entry, or in ride mode the next 12 hours of stations. Entries are free; only reloads count against the budget.
     static func make(line: Line, index: Int, dir: Int, ride: RideMode,
                      appearance: Appearance, backdrop: Backdrop, seam: CGFloat = 6, opts: SignOptions = SignOptions()) -> Timeline<SignEntry> {
+        // A widget view is drawn once per entry, so the clock only changes if there is an entry for every minute.
         let minutes = ride.minutes
-        guard minutes > 0 else {
-            let e = SignEntry(date: .now, line: line, index: index, dir: dir, appearance: appearance, backdrop: backdrop, seam: seam, opts: opts)
-            return Timeline(entries: [e], policy: .never)
-        }
-        let now = Date()
-        let entries = (0..<(12 * 60 / minutes)).map { step -> SignEntry in
-            let pos = line.advance(from: index, dir: dir, steps: step)
-            return SignEntry(date: now.addingTimeInterval(Double(step * minutes * 60)),
+        let start = Date(timeIntervalSinceReferenceDate: (Date().timeIntervalSinceReferenceDate / 60).rounded(.down) * 60)
+        let entries = (0..<180).map { m -> SignEntry in
+            let steps = minutes > 0 ? m / minutes : 0
+            let pos = line.advance(from: index, dir: dir, steps: steps)
+            return SignEntry(date: start.addingTimeInterval(Double(m * 60)),
                              line: line, index: pos.index, dir: pos.dir, appearance: appearance, backdrop: backdrop, seam: seam, opts: opts)
         }
         return Timeline(entries: entries, policy: .atEnd)
@@ -122,7 +120,7 @@ struct EkimeiEntryView: View {
 
     var body: some View {
         SignView(line: entry.line, index: entry.index, dir: entry.dir, theme: theme,
-                 backdrop: entry.backdrop, part: part, seam: entry.seam, opts: entry.opts)
+                 backdrop: entry.backdrop, part: part, seam: entry.seam, opts: entry.opts, now: entry.date)
             .containerBackground(for: .widget) { fill }
     }
 }
