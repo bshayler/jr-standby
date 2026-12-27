@@ -152,8 +152,8 @@ struct SignView: View {
         let gap = u * seam
         let W = 2 * w + gap
         let pad = u * 3.5
-        let bandH = simple ? 0 : u * 15
-        let extra = simple ? 0 : u * 2.5
+        let bandH = simple ? u * 6 : u * 15
+        let extra = simple ? u * 1.5 : u * 2.5
         return ZStack(alignment: .topLeading) {
             if backdrop == .panel {
                 theme.paper
@@ -170,11 +170,9 @@ struct SignView: View {
             rightSide(u: u, w: w, h: h, pad: pad, bandH: bandH + extra)
                 .frame(width: w, height: h)
                 .offset(x: w + gap)
-            if !simple {
-                band(u: u, w: w, gap: gap, pad: pad)
-                    .frame(width: W, height: bandH, alignment: .top)
-                    .offset(y: h - pad - bandH)
-            }
+            (simple ? AnyView(arrowLine(u: u, W: W, pad: pad)) : AnyView(band(u: u, w: w, gap: gap, pad: pad)))
+                .frame(width: W, height: bandH, alignment: .top)
+                .offset(y: h - pad - bandH)
         }
         .frame(width: W, height: h, alignment: .topLeading)
         .offset(x: part == .left ? 0 : -(w + gap))
@@ -242,6 +240,18 @@ struct SignView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, pad).padding(.top, pad)
         .padding(.bottom, pad + bandH)
+    }
+
+    /// Simple mode: just the line and its arrowhead, running through both widgets.
+    private func arrowLine(u: CGFloat, W: CGFloat, pad: CGFloat) -> some View {
+        let arrow = u * 3
+        return ZStack(alignment: .topLeading) {
+            Capsule().fill(line.tint)
+                .frame(width: W - 2 * pad - arrow, height: u * 1.2)
+                .position(x: pad + (W - 2 * pad - arrow) / 2, y: u * 3)
+            Triangle().fill(line.tint).frame(width: u * 3.2, height: u * 4.2)
+                .position(x: W - pad - u * 1.4, y: u * 3)
+        }
     }
 
     /// The green line map, one capsule running through both widgets. Dots are placed in two groups so none lands in the gap.
