@@ -81,6 +81,8 @@ struct SignView: View {
     var part: SignPart = .full
     /// Gap between the two StandBy widgets, in sign units (a widget is 60 units wide).
     var seam: CGFloat = 6
+    /// Simple mode: just the station name and the clock (no date, next station or line map).
+    var simple: Bool = false
 
     private var current: Station { line.stations[index] }
     private var previous: Station? { line.neighbour(of: index, step: -dir) }
@@ -120,7 +122,7 @@ struct SignView: View {
                             Spacer(minLength: 0)
                             reading(u: u, wide: true)
                             Spacer(minLength: 0)
-                            strip(u: u, count: 11, full: true)
+                            if !simple { strip(u: u, count: 11, full: true) }
                         }
                     }
                     .padding(.horizontal, u * 4).padding(.vertical, u * 3.2)
@@ -131,7 +133,7 @@ struct SignView: View {
                         horizontalName(u: u)
                         reading(u: u, wide: false)
                         Spacer(minLength: 0)
-                        strip(u: u, count: 7, full: false)
+                        if !simple { strip(u: u, count: 7, full: false) }
                     }
                     .padding(.horizontal, u * 3.5).padding(.vertical, u * 3)
                 }
@@ -150,7 +152,8 @@ struct SignView: View {
         let gap = u * seam
         let W = 2 * w + gap
         let pad = u * 3.5
-        let bandH = u * 15
+        let bandH = simple ? 0 : u * 15
+        let extra = simple ? 0 : u * 2.5
         return ZStack(alignment: .topLeading) {
             if backdrop == .panel {
                 theme.paper
@@ -162,14 +165,16 @@ struct SignView: View {
             } else if backdrop == .black {
                 Color.black
             }
-            leftSide(u: u, w: w, h: h, pad: pad, bandH: bandH + u * 2.5)
+            leftSide(u: u, w: w, h: h, pad: pad, bandH: bandH + extra)
                 .frame(width: w, height: h)
-            rightSide(u: u, w: w, h: h, pad: pad, bandH: bandH + u * 2.5)
+            rightSide(u: u, w: w, h: h, pad: pad, bandH: bandH + extra)
                 .frame(width: w, height: h)
                 .offset(x: w + gap)
-            band(u: u, w: w, gap: gap, pad: pad)
-                .frame(width: W, height: bandH, alignment: .top)
-                .offset(y: h - pad - bandH)
+            if !simple {
+                band(u: u, w: w, gap: gap, pad: pad)
+                    .frame(width: W, height: bandH, alignment: .top)
+                    .offset(y: h - pad - bandH)
+            }
         }
         .frame(width: W, height: h, alignment: .topLeading)
         .offset(x: part == .left ? 0 : -(w + gap))
@@ -213,16 +218,18 @@ struct SignView: View {
 
     private func rightSide(u: CGFloat, w: CGFloat, h: CGFloat, pad: CGFloat, bandH: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: u * 1.5) {
+            if simple { Spacer(minLength: 0) }
             Text(Date(), style: .time)
-                .font(.system(size: u * 12, weight: .bold)).monospacedDigit()
+                .font(.system(size: u * (simple ? 14 : 12), weight: .bold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .foregroundStyle(theme.ink)
-            Text(Date(), style: .date)
+            if simple { Spacer(minLength: 0) }
+            if !simple { Text(Date(), style: .date)
                 .font(.system(size: u * 4, weight: .medium))
                 .lineLimit(1).minimumScaleFactor(0.5)
-                .foregroundStyle(theme.muted)
-            Spacer(minLength: 0)
-            if let n = next {
+                .foregroundStyle(theme.muted) }
+            if !simple { Spacer(minLength: 0) }
+            if !simple, let n = next {
                 HStack(alignment: .firstTextBaseline, spacing: u * 1.5) {
                     Text("次は").font(mincho(u * 3.4)).foregroundStyle(theme.brand)
                     Text(n.kanji).font(mincho(u * 6.5)).foregroundStyle(theme.ink)

@@ -69,6 +69,9 @@ struct SignSettings: Codable, Equatable {
     var ride: RideMode = .off
     /// Width of the gap between the Left and Right widgets, in sign units (6 is about right on iPhone).
     var seam: Double = 6
+    /// Simple mode (optional so settings saved by older versions still load).
+    var simple: Bool? = false
+    var isSimple: Bool { simple ?? false }
 
     static let groupID = "group.com.bshayler.ekimei"
     private static let key = "signSettings"
