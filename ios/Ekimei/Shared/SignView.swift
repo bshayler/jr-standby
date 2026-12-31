@@ -92,13 +92,38 @@ struct SignView: View {
 
     /// A clock or date label that is correct both in widgets (fixed entry date) and in the app (updates every minute).
     @ViewBuilder
-    private func clock(_ style: Text.DateStyle) -> some View {
+    private func clock(time: Bool) -> some View {
         if let now {
-            Text(now, style: style)
+            stamp(now, time: time)
         } else {
-            TimelineView(.everyMinute) { ctx in Text(ctx.date, style: style) }
+            TimelineView(.everyMinute) { ctx in stamp(ctx.date, time: time) }
         }
     }
+
+    private func format(_ d: Date, _ pattern: String, template: Bool) -> String {
+        let f = DateFormatter()
+        if template { f.locale = .current; f.setLocalizedDateFormatFromTemplate(pattern) }
+        else { f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = pattern }
+        return f.string(from: d)
+    }
+
+    private func stamp(_ d: Date, time: Bool) -> Text {
+        if time {
+            switch opts.clock {
+            case .auto: return Text(d, style: .time)
+            case .h12: return Text(format(d, "h:mm a", template: false))
+            case .h24: return Text(format(d, "HH:mm", template: false))
+            }
+        }
+        switch opts.dateFormat {
+        case .full: return Text(d, style: .date)
+        case .short: return Text(format(d, "MMMd", template: true))
+        case .weekday: return Text(format(d, "EEEMMMd", template: true))
+        }
+    }
+
+    /// Accent colour for rules and labels.
+    private var accent: Color { opts.accent == .line ? line.tint : theme.brand }
 
     private func mincho(_ size: CGFloat) -> Font { .custom("HiraMinProN-W6", fixedSize: size) }
 
@@ -128,7 +153,7 @@ struct SignView: View {
                     HStack(spacing: u * 4) {
                         verticalName(u: u)
                             .padding(.trailing, u * 4)
-                            .overlay(alignment: .trailing) { Rectangle().fill(theme.brand).frame(width: u * 0.5) }
+                            .overlay(alignment: .trailing) { Rectangle().fill(accent).frame(width: u * 0.5) }
                         VStack(alignment: .leading, spacing: u * 1.5) {
                             header(u: u)
                             Spacer(minLength: 0)
@@ -210,7 +235,7 @@ struct SignView: View {
                 }
                 .foregroundStyle(theme.ink)
                 .frame(maxHeight: .infinity)
-                Rectangle().fill(theme.brand).frame(width: u * 0.5).padding(.vertical, u * 2)
+                Rectangle().fill(accent).frame(width: u * 0.5).padding(.vertical, u * 2)
                 VStack(alignment: .leading, spacing: u * 0.8) {
                     Spacer(minLength: 0)
                     if opts.showKana { Text(current.kana).font(mincho(u * 3.6)).foregroundStyle(theme.muted) }
@@ -230,19 +255,19 @@ struct SignView: View {
         let bare = !opts.showDate && !opts.showNext
         return VStack(alignment: .leading, spacing: u * 1.5) {
             if bare { Spacer(minLength: 0) }
-            clock(.time)
-                .font(.system(size: u * (bare ? 14 : 12), weight: .bold)).monospacedDigit()
+            clock(time: true)
+                .font(.system(size: u * (bare ? 14 : 12) * (opts.bigClock ? 1.2 : 1), weight: .bold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .foregroundStyle(theme.ink)
             if bare { Spacer(minLength: 0) }
-            if opts.showDate { clock(.date)
+            if opts.showDate { clock(time: false)
                 .font(.system(size: u * 4, weight: .medium))
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(theme.muted) }
             if !bare { Spacer(minLength: 0) }
             if opts.showNext, let n = next {
                 HStack(alignment: .firstTextBaseline, spacing: u * 1.5) {
-                    Text("次は").font(mincho(u * 3.4)).foregroundStyle(theme.brand)
+                    Text("次は").font(mincho(u * 3.4)).foregroundStyle(accent)
                     Text(n.kanji).font(mincho(u * 6.5)).foregroundStyle(theme.ink)
                 }
                 .lineLimit(1).minimumScaleFactor(0.4)
@@ -307,14 +332,16 @@ struct SignView: View {
             ForEach(win.indices.indices, id: \.self) { i in
                 dot(i: i, cur: win.current, u: u).position(x: x(i), y: u * 3)
             }
-            HStack(alignment: .top) {
-                neighbour(previous, tag: "前", u: u, full: false, trailing: false)
-                Spacer(minLength: 0)
-                neighbour(next, tag: "次", u: u, full: false, trailing: true)
+            if opts.showNeighbours {
+                HStack(alignment: .top) {
+                    neighbour(previous, tag: "前", u: u, full: false, trailing: false)
+                    Spacer(minLength: 0)
+                    neighbour(next, tag: "次", u: u, full: false, trailing: true)
+                }
+                .padding(.horizontal, pad)
+                .frame(width: W)
+                .offset(y: u * 7)
             }
-            .padding(.horizontal, pad)
-            .frame(width: W)
-            .offset(y: u * 7)
         }
     }
 
@@ -361,7 +388,7 @@ struct SignView: View {
     private func header(u: CGFloat) -> some View {
         let box = u * 6.4
         return HStack(spacing: u * 1.6) {
-            clock(.time)
+            clock(time: true)
                 .font(.system(size: u * 5.2, weight: .bold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(theme.ink)
@@ -411,10 +438,12 @@ struct SignView: View {
                     Triangle().fill(line.tint).frame(width: u * 3.2, height: u * 4.2).padding(.leading, -u * 0.6)
                 }
             }
+            if opts.showNeighbours {
             HStack(alignment: .top) {
                 neighbour(previous, tag: "前", u: u, full: full, trailing: false)
                 Spacer(minLength: u * 3)
                 neighbour(next, tag: "次", u: u, full: full, trailing: true)
+            }
             }
         }
     }
@@ -436,7 +465,7 @@ struct SignView: View {
     private func neighbour(_ s: Station?, tag: String, u: CGFloat, full: Bool, trailing: Bool) -> some View {
         VStack(alignment: trailing ? .trailing : .leading, spacing: u * 0.2) {
             if full {
-                Text(s == nil ? " " : tag).font(.system(size: u * 2.1, weight: .bold)).foregroundStyle(theme.brand)
+                Text(s == nil ? " " : tag).font(.system(size: u * 2.1, weight: .bold)).foregroundStyle(accent)
             }
             Text(s?.kanji ?? " ").font(mincho(u * (full ? 3.2 : 3.8))).foregroundStyle(theme.ink)
             if full {

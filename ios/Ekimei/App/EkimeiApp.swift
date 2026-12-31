@@ -52,6 +52,17 @@ struct ContentView: View {
                     Toggle("Line mark", isOn: Binding(get: { s.options.showLineMark }, set: { s.showLineMark = $0 }))
                     Toggle("Hiragana reading", isOn: Binding(get: { s.options.showKana }, set: { s.showKana = $0 }))
                     Toggle("Romaji name", isOn: Binding(get: { s.options.showRomaji }, set: { s.showRomaji = $0 }))
+                    Toggle("Neighbour station names", isOn: Binding(get: { s.options.showNeighbours }, set: { s.showNeighbours = $0 }))
+                    Toggle("Larger clock", isOn: Binding(get: { s.options.bigClock }, set: { s.bigClock = $0 }))
+                    Picker("Clock format", selection: Binding(get: { s.options.clock }, set: { s.clock = $0 })) {
+                        ForEach(ClockFormat.allCases) { Text($0.label).tag($0) }
+                    }
+                    Picker("Date format", selection: Binding(get: { s.options.dateFormat }, set: { s.dateFormat = $0 })) {
+                        ForEach(DateFormatStyle.allCases) { Text($0.label).tag($0) }
+                    }
+                    Picker("Accent colour", selection: Binding(get: { s.options.accent }, set: { s.accent = $0 })) {
+                        ForEach(AccentStyle.allCases) { Text($0.label).tag($0) }
+                    }
                     Picker("Bottom line", selection: Binding(get: { s.options.map }, set: { s.map = $0 })) {
                         ForEach(MapStyle.allCases) { Text($0.label).tag($0) }
                     }

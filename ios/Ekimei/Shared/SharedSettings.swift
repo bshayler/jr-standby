@@ -65,7 +65,27 @@ enum MapStyle: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+enum ClockFormat: String, Codable, CaseIterable, Identifiable {
+    case auto, h12, h24
+    var id: String { rawValue }
+    var label: String { switch self { case .auto: "Match phone"; case .h12: "12-hour"; case .h24: "24-hour" } }
+}
+
+enum DateFormatStyle: String, Codable, CaseIterable, Identifiable {
+    case full, short, weekday
+    var id: String { rawValue }
+    var label: String { switch self { case .full: "Full"; case .short: "Short"; case .weekday: "With weekday" } }
+}
+
+/// Colour of the vertical rule, "次は" and the small labels.
+enum AccentStyle: String, Codable, CaseIterable, Identifiable {
+    case sign, line
+    var id: String { rawValue }
+    var label: String { switch self { case .sign: "Sign green"; case .line: "Line colour" } }
+}
+
 /// Which parts of the sign are shown.
+
 struct SignOptions: Equatable {
     var showDate = true
     var showNext = true
@@ -74,6 +94,11 @@ struct SignOptions: Equatable {
     var showLineMark = true
     var showKana = true
     var showRomaji = true
+    var showNeighbours = true
+    var bigClock = false
+    var clock: ClockFormat = .auto
+    var dateFormat: DateFormatStyle = .full
+    var accent: AccentStyle = .sign
 }
 
 // MARK: - Settings stored in the App Group
@@ -97,9 +122,16 @@ struct SignSettings: Codable, Equatable {
     var showLineMark: Bool? = true
     var showKana: Bool? = true
     var showRomaji: Bool? = true
+    var showNeighbours: Bool? = true
+    var bigClock: Bool? = false
+    var clock: ClockFormat? = .auto
+    var dateFormat: DateFormatStyle? = .full
+    var accent: AccentStyle? = .sign
     var options: SignOptions { SignOptions(showDate: showDate ?? true, showNext: showNext ?? true, map: map ?? .full,
                                     showSeal: showSeal ?? true, showLineMark: showLineMark ?? true,
-                                    showKana: showKana ?? true, showRomaji: showRomaji ?? true) }
+                                    showKana: showKana ?? true, showRomaji: showRomaji ?? true,
+                                    showNeighbours: showNeighbours ?? true, bigClock: bigClock ?? false,
+                                    clock: clock ?? .auto, dateFormat: dateFormat ?? .full, accent: accent ?? .sign) }
 
     static let groupID = "group.com.bshayler.ekimei"
     private static let key = "signSettings"
